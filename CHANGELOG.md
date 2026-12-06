@@ -1,5 +1,8 @@
 # 更新紀錄
 
+## 0.1.1 — 2026-12-07
+- 填入官方網站的 Google OAuth 用戶端 ID（`js/config.js`），kensu-1219.github.io 上不用再自己貼 ID。
+
 ## 0.1.0 — 2026-12-07
 - 從工作看板模板版（claude.ai artifact，模板 v24）拆出，成為可以放在 GitHub Pages 的獨立網站。
 - 拆檔：`index.html`、`css/app.css`、`js/app.js`。
