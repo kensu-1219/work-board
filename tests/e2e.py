@@ -36,7 +36,7 @@ def base_data(n_tasks=2, n_logs=1):
 
 class Fake:
     def __init__(self, data, sid="1TestSheetIdAbCdEfGhIjKlMnOpQrStUvWxYz012345"):
-        self.data, self.sid, self.log, self.fail401 = data, sid, [], 0
+        self.data, self.sid, self.log, self.fail401, self.slow = data, sid, [], 0, 0
         self.events = [{"id": "ev1", "status": "confirmed", "summary": "測試會議", "start": {"dateTime": "2026-12-08T10:00:00+08:00"}, "end": {"dateTime": "2026-12-08T11:00:00+08:00"}, "organizer": {"email": "me@example.com", "self": True}, "htmlLink": "https://calendar.google.com/x"}]
     def get(self, rng):
         sh, r1, c1, r2, c2 = parse(rng); g = self.data.get(sh)
@@ -66,12 +66,14 @@ class Fake:
             self.fail401 -= 1
             return await route.fulfill(status=401, json={"error": {"message": "expired"}})
         u = urllib.parse.urlparse(url)
+        if u.netloc == "oauth2.googleapis.com": return await route.fulfill(status=200, body="")
         if u.netloc == "sheets.googleapis.com":
             m = re.match(r"/v4/spreadsheets/([^/]+)/values/(.+)$", u.path)
             sid, rng = urllib.parse.unquote(m.group(1)), urllib.parse.unquote(m.group(2))
             if sid != self.sid: return await route.fulfill(status=404, json={"error": {"message": "Requested entity was not found."}})
             if method == "GET":
                 v = self.get(rng)
+                if self.slow: await asyncio.sleep(self.slow)
                 if v is None: return await route.fulfill(status=400, json={"error": {"message": "Unable to parse range"}})
                 return await route.fulfill(json={"range": rng, "majorDimension": "ROWS", "values": v})
             self.put(rng, json.loads(body)["values"]); return await route.fulfill(json={"updatedRange": rng})
@@ -111,7 +113,7 @@ async def new_page(b, port, fake, vp=None, client_id="test.apps.googleuserconten
     pg = await ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     await pg.route("https://accounts.google.com/gsi/client", lambda r: r.fulfill(body=FAKE_GIS, content_type="text/javascript"))
-    await pg.route(re.compile(r"https://(sheets\.googleapis\.com|www\.googleapis\.com/calendar)/.*"), fake.handle)
+    await pg.route(re.compile(r"https://(sheets\.googleapis\.com|www\.googleapis\.com/calendar|oauth2\.googleapis\.com)/.*"), fake.handle)
     await pg.route("**/js/config.js", lambda r: r.fulfill(body=f'window.WB_CONFIG={{clientId:"{client_id}"}};', content_type="text/javascript"))
     await pg.route(re.compile(r"https://cdn(js)?\..*"), lambda r: r.abort())
     await pg.goto(f"http://127.0.0.1:{port}/index.html")
@@ -169,11 +171,11 @@ async def main():
           return [a.payload.id,b.payload.id]}""")
         posts = [l for l in fake.log if l["m"] == "POST"]
         a, bb = posts[0], posts[1]
-        check(a["b"]["start"] == {"date": "2026-12-10"} and a["b"]["end"] == {"date": "2026-12-13"}, "全天行程用 date（結束日不含）")
+        check(a["b"]["start"]["date"] == "2026-12-10" and a["b"]["end"]["date"] == "2026-12-13" and a["b"]["start"]["dateTime"] is None, "全天行程用 date（結束日不含）")
         check(a["b"]["recurrence"] == ["RRULE:FREQ=MONTHLY;BYDAY=-1WE"], "重複規則補上 RRULE:")
         check(a["b"]["reminders"] == {"useDefault": False, "overrides": []} and a["b"]["transparency"] == "transparent", "提醒關閉、顯示為有空")
         check("conferenceDataVersion=1" in a["u"] and "sendUpdates=all" in a["u"] and a["b"]["conferenceData"]["createRequest"]["conferenceSolutionKey"]["type"] == "hangoutsMeet", "Meet＋寄邀請")
-        check(bb["b"]["start"] == {"dateTime": "2026-12-09T09:00:00", "timeZone": bb["b"]["start"]["timeZone"]} and bb["b"]["reminders"]["overrides"] == [{"method": "popup", "minutes": 0}] and "sendUpdates=none" in bb["u"], "手機提醒格式（準時、不寄信）")
+        check(bb["b"]["start"]["dateTime"] == "2026-12-09T09:00:00" and bb["b"]["start"]["date"] is None and bb["b"]["reminders"]["overrides"] == [{"method": "popup", "minutes": 0}] and "sendUpdates=none" in bb["u"], "手機提醒格式（準時、不寄信）")
         patch = [l for l in fake.log if l["m"] == "PATCH"][-1]
         check([x["email"] for x in patch["b"]["attendees"]] == ["b@example.com"], "改來賓：大小寫不同也能移除、新增不重複")
         check(any(l["m"] == "DELETE" and "gone-already" in l["u"] for l in fake.log), "刪除已不存在的行程視為成功")
@@ -218,6 +220,9 @@ async def main():
         await pg.fill("#wbCid", "not-an-id"); await pg.click("[data-wb-saveid]")
         check("看起來不是" in await pg.inner_text("#wbAuth"), "錯的 ID 會擋下")
         await pg.fill("#wbCid", "123-abc.apps.googleusercontent.com"); await pg.click("[data-wb-saveid]")
+        for _ in range(50):
+            if await pg.evaluate("!!(window.google && window.google.accounts)"): break
+            await pg.wait_for_timeout(100)
         await pg.click("#wbAuth [data-wb-signin]")
         await pg.wait_for_selector('[data-open="P002"]', timeout=8000)
         check(True, "貼上 ID 後可以登入並載入")
@@ -234,6 +239,33 @@ async def main():
         dt = asyncio.get_event_loop().time() - t0
         check(dt < 8, f"載入時間 {dt:.1f}s")
         await pg.click('[data-open="P002"]'); await pg.wait_for_timeout(500)
+        check(not errs, "沒有 JavaScript 錯誤：" + "; ".join(errs[:3]))
+        await ctx.close()
+
+        print("11. 寫入後的競態：抓取中被 invalidate、快取回填、全天切換、Sign out")
+        fk = Fake(base_data())
+        ctx, pg, errs = await new_page(b, port, fk)
+        await pg.evaluate("localStorage.setItem('kbt.sid','SID0')".replace('SID0', fk.sid)); await pg.reload()
+        await pg.click("#wbAuth [data-wb-signin]"); await pg.wait_for_selector('[data-open="P002"]', timeout=8000)
+        fk.data["工作紀錄"] = [["日期"], ["OLD"]]; fk.slow = 0.6
+        await pg.evaluate("""async(sid)=>{const m=await window.claude.use('mcp');window.__seen=[];
+          window.__un=m.watchTool('Google Sheets','get_values',{spreadsheetId:sid,range:"'工作紀錄'!A1:A5"},ev=>{if(ev.type==='data')__seen.push(ev.result.payload.values[1][0])},{refetchInterval:999999});
+          window.__c=m.callTool('Google Sheets','get_values',{spreadsheetId:sid,range:"'工作紀錄'!A1:A9"},{cache:{staleTime:600000}});}""", fk.sid)
+        await pg.wait_for_timeout(200)
+        fk.data["工作紀錄"] = [["日期"], ["NEW"]]
+        await pg.evaluate("async()=>{const m=await window.claude.use('mcp');await m.invalidate('Google Sheets','get_values');await __c}")
+        fk.slow = 0
+        seen = await pg.evaluate("__seen")
+        check(seen and seen[-1] == "NEW" and "OLD" not in seen, f"抓取中被 invalidate：舊結果被丟掉，最後是新資料（{seen}）")
+        v = await pg.evaluate("async(sid)=>{const m=await window.claude.use('mcp');const r=await m.callTool('Google Sheets','get_values',{spreadsheetId:sid,range:\"'工作紀錄'!A1:A9\"},{cache:{staleTime:600000}});return r.payload.values[1][0]}", fk.sid)
+        check(v == "NEW", "invalidate 前發出的讀取沒有把舊資料寫回快取")
+        await pg.evaluate("async()=>{const m=await window.claude.use('mcp');await m.callTool('Google Calendar','update_event',{eventId:'ev1',startTime:'2026-12-08T00:00:00',endTime:'2026-12-09T00:00:00',allDay:true});await m.callTool('Google Calendar','create_event',{summary:'x',startTime:'2026-12-20T00:00:00',allDay:true})}")
+        pa = [l for l in fk.log if l["m"] == "PATCH"][-1]["b"]; po = [l for l in fk.log if l["m"] == "POST"][-1]["b"]
+        check(pa["start"] == {"date": "2026-12-08", "dateTime": None, "timeZone": None}, "改成全天時清掉舊的 dateTime")
+        check(po["end"]["date"] == "2026-12-21", "全天沒給結束日 → 隔天")
+        await pg.click("#setBtn"); await pg.click("#wbSignOut"); await pg.wait_for_timeout(800)
+        check(any("oauth2.googleapis.com/revoke" in l["u"] and l["m"] == "POST" for l in fk.log), "Sign out 向 Google 撤銷權杖")
+        check(await pg.evaluate("sessionStorage.getItem('wb.tok')") is None, "Sign out 後權杖清除")
         check(not errs, "沒有 JavaScript 錯誤：" + "; ".join(errs[:3]))
         await ctx.close()
 

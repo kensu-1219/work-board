@@ -47,12 +47,10 @@
     if (token && Date.now() < exp - 60000) return Promise.resolve(token);
     return new Promise((res, rej) => { waiters.push({ res, rej }); gate(hadToken ? "expired" : "signin"); });
   }
-  function signIn() {
+  function ensureClient() {
     const id = clientId();
-    if (!id) { gate("noclient"); return; }
-    gateMsg("", true);
-    loadGIS().then(() => {
-      if (!tokenClient || tokenClient._id !== id) {
+    if (!id || !(window.google && google.accounts && google.accounts.oauth2)) return null;
+    if (!tokenClient || tokenClient._id !== id) {
         tokenClient = google.accounts.oauth2.initTokenClient({
           client_id: id, scope: SCOPES.join(" "),
           callback: r => {
@@ -67,14 +65,24 @@
           error_callback: e => gateMsg(e && e.type === "popup_closed" ? "登入視窗被關掉了，請再按一次。" : e && e.type === "popup_failed_to_open" ? "瀏覽器擋下了登入視窗，請允許這個網站開啟彈出視窗。" : "登入沒有完成，請再試一次。"),
         });
         tokenClient._id = id;
-      }
-      tokenClient.requestAccessToken({ prompt: ls.get("wb.signedIn") ? "" : "consent" });
-    }).catch(err => gateMsg(err.message));
+    }
+    return tokenClient;
   }
+  // 要在使用者點擊的同一個事件裡開登入視窗，否則 iPhone Safari 會擋掉彈出視窗
+  function signIn() {
+    if (!clientId()) { gate("noclient"); return; }
+    const tc = ensureClient();
+    if (!tc) { gateMsg("Google 登入元件還在載入，請再按一次。"); loadGIS().then(ensureClient).catch(err => gateMsg(err.message)); return; }
+    gateMsg("", true);
+    tc.requestAccessToken({ prompt: ls.get("wb.signedIn") ? "" : "consent" });
+  }
+  setTimeout(() => { if (clientId()) loadGIS().then(ensureClient).catch(() => {}); }, 0);
   function signOut() {
-    const t = token; token = ""; exp = 0; ss.set("wb.tok", ""); ls.set("wb.signedIn", "");
-    try { if (t && window.google && google.accounts) google.accounts.oauth2.revoke(t, () => {}); } catch (e) {}
-    cache.clear(); location.reload();
+    const t = token || (() => { try { return (JSON.parse(ss.get("wb.tok") || "null") || {}).token || ""; } catch (e) { return ""; } })();
+    token = ""; exp = 0; hadToken = false; ss.set("wb.tok", ""); ls.set("wb.signedIn", ""); cache.clear();
+    const done = () => location.reload();
+    if (!t) return done();
+    fetch("https://oauth2.googleapis.com/revoke?token=" + encodeURIComponent(t), { method: "POST", keepalive: true, headers: { "Content-Type": "application/x-www-form-urlencoded" } }).catch(() => {}).finally(done);
   }
 
   /* ---------- 登入畫面 ---------- */
@@ -85,14 +93,17 @@
 #wbAuth button:disabled{opacity:.6;cursor:wait}#wbAuth input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;min-height:44px;padding:0 10px;border:1px solid #bbb;border-radius:8px;margin:0 0 10px}
 #wbAuth small{display:block;margin-top:10px;color:var(--muted,#666);font-size:12.5px}`;
   let gateEl = null;
+  let gateKind = "";
   function gate(kind) {
+    if (gateEl && !gateEl.hidden && gateKind === kind) return;
+    gateKind = kind;
     if (!document.body) { document.addEventListener("DOMContentLoaded", () => gate(kind), { once: true }); return; }
     if (!gateEl) {
       const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
       gateEl = document.createElement("div"); gateEl.id = "wbAuth"; gateEl.setAttribute("role", "dialog"); gateEl.setAttribute("aria-modal", "true");
       gateEl.addEventListener("click", e => {
         if (e.target.closest("[data-wb-signin]")) signIn();
-        if (e.target.closest("[data-wb-saveid]")) { const v = (gateEl.querySelector("#wbCid").value || "").trim(); if (!/\.apps\.googleusercontent\.com$/.test(v)) { gateMsg("看起來不是 Google OAuth 用戶端 ID（應以 .apps.googleusercontent.com 結尾）。"); return; } ls.set("wb.clientId", v); gate("signin"); }
+        if (e.target.closest("[data-wb-saveid]")) { const v = (gateEl.querySelector("#wbCid").value || "").trim(); if (!/\.apps\.googleusercontent\.com$/.test(v)) { gateMsg("看起來不是 Google OAuth 用戶端 ID（應以 .apps.googleusercontent.com 結尾）。"); return; } ls.set("wb.clientId", v); gate("signin"); loadGIS().then(ensureClient).catch(e2 => gateMsg(e2.message)); }
       });
       document.body.appendChild(gateEl);
     }
@@ -106,7 +117,7 @@
     const b = gateEl.querySelector("button"); if (b) b.focus();
   }
   function gateMsg(m, busy) { if (!gateEl) return; const e = gateEl.querySelector("#wbErr"); if (e) e.textContent = m || ""; const b = gateEl.querySelector("button"); if (b) b.disabled = !!busy; }
-  function hideGate() { if (gateEl) gateEl.hidden = true; }
+  function hideGate() { if (gateEl) gateEl.hidden = true; gateKind = ""; }
 
   /* ---------- HTTP ---------- */
   async function gfetch(url, opt, retried) {
@@ -115,7 +126,7 @@
     let r;
     try { r = await fetch(url, { method: o.method || "GET", headers, body: o.body ? JSON.stringify(o.body) : undefined }); }
     catch (e) { throw { code: "network", message: "連不到 Google，請檢查網路。" }; }
-    if (r.status === 401 && !retried) { token = ""; exp = 0; ss.set("wb.tok", ""); return gfetch(url, opt, true); }
+    if (r.status === 401 && !retried) { if (t === token) { token = ""; exp = 0; ss.set("wb.tok", ""); } return gfetch(url, opt, true); }
     if (o.okStatus && o.okStatus.includes(r.status)) return {};
     if (!r.ok) {
       let j = {}; try { j = await r.json(); } catch (e) {}
@@ -130,12 +141,14 @@
   const calId = a => encodeURIComponent((a && a.calendarId) || "primary");
 
   /* ---------- 日曆參數：連接器格式 → REST 格式 ---------- */
+  const nextDay = d => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + 1); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
   function evBody(a) {
     const b = {};
     ["summary", "location", "description", "colorId", "visibility"].forEach(k => { if (a[k] !== undefined) b[k] = a[k]; });
     if (a.startTime) {
-      if (a.allDay) { b.start = { date: a.startTime.slice(0, 10) }; b.end = { date: (a.endTime || a.startTime).slice(0, 10) }; }
-      else { b.start = { dateTime: a.startTime, timeZone: TZ }; b.end = { dateTime: a.endTime || a.startTime, timeZone: TZ }; }
+      // PATCH 會合併 start／end，所以另一種格式要明確清成 null，切換全天／有時間時才不會殘留
+      if (a.allDay) { const sd = a.startTime.slice(0, 10); b.start = { date: sd, dateTime: null, timeZone: null }; b.end = { date: a.endTime ? a.endTime.slice(0, 10) : nextDay(sd), dateTime: null, timeZone: null }; }
+      else { b.start = { dateTime: a.startTime, timeZone: TZ, date: null }; b.end = { dateTime: a.endTime || a.startTime, timeZone: TZ, date: null }; }
     }
     if (a.recurrenceData) b.recurrence = a.recurrenceData.map(r => /^(RRULE|EXRULE|RDATE|EXDATE):/.test(r) ? r : "RRULE:" + r);
     if (a.attendees) b.attendees = a.attendees.map(x => ({ email: x.email }));
@@ -194,6 +207,7 @@
 
   /* ---------- 快取、callTool、watchTool、invalidate ---------- */
   const cache = new Map(), watchers = new Set();
+  let epoch = 0; // 每次 invalidate 加一：之前發出、之後才回來的結果不寫進快取
   const keyOf = (s, t, a) => s + "\u0001" + t + "\u0001" + JSON.stringify(a || {});
   const matches = (k, s, t, a) => k.startsWith(s + "\u0001" + (t ? t + "\u0001" : "")) && (!a || k === keyOf(s, t, a));
   async function callTool(server, tool, args, opts) {
@@ -202,23 +216,36 @@
     if (server === "Google Calendar" && !granted.calendar && token) throw { code: "forbidden", message: "登入時沒有允許日曆權限。到設定按「Sign out」後重新登入並勾選日曆。" };
     const c = opts && opts.cache, k = keyOf(server, tool, args), hit = cache.get(k);
     if (c && typeof c === "object" && !c.refresh && hit && Date.now() - hit.at < (+c.staleTime || 0)) return { payload: hit.payload, cache: { storedAt: hit.at } };
-    const payload = await fn(args || {});
-    if (c !== false && /^(get_|list_)/.test(tool)) cache.set(k, { at: Date.now(), payload });
+    const ep = epoch, payload = await fn(args || {});
+    if (c !== false && ep === epoch && /^(get_|list_)/.test(tool)) cache.set(k, { at: Date.now(), payload });
     return { payload, cache: { storedAt: Date.now() } };
   }
   function watchTool(server, tool, args, handler, opts) {
     const w = { server, tool, args, handler, k: keyOf(server, tool, args), every: (opts && opts.refetchInterval) || 180000, last: 0, live: true, busy: false };
-    w.run = async () => {
-      if (!w.live || w.busy) return; w.busy = true;
-      try { const r = await callTool(server, tool, args, { cache: { refresh: true } }); w.last = Date.now(); if (w.live) handler({ type: "data", result: { payload: r.payload, cache: { storedAt: r.cache.storedAt } } }); }
-      catch (e) { if (w.live) handler({ type: "error", error: e }); }
-      finally { w.busy = false; }
+    // 抓取中又被要求重抓（例如剛寫入）：等這次回來後丟掉舊結果，再抓一次，避免舊資料蓋掉新資料
+    w.run = () => {
+      if (!w.live) return Promise.resolve();
+      if (w.busy) { w.again = true; return w.busy; }
+      w.busy = (async () => {
+        do {
+          w.again = false;
+          let r, err;
+          try { r = await callTool(server, tool, args, { cache: { refresh: true } }); } catch (e) { err = e; }
+          if (w.again || !w.live) continue;
+          w.last = Date.now();
+          if (err) handler({ type: "error", error: err });
+          else handler({ type: "data", result: { payload: r.payload, cache: { storedAt: r.cache.storedAt } } });
+        } while (w.again && w.live);
+        w.busy = null;
+      })();
+      return w.busy;
     };
     w.timer = setInterval(() => { if (!document.hidden) w.run(); }, w.every);
     watchers.add(w); setTimeout(w.run, 0);
     return () => { w.live = false; clearInterval(w.timer); watchers.delete(w); };
   }
   async function invalidate(server, tool, args) {
+    epoch++;
     for (const k of [...cache.keys()]) if (matches(k, server, tool, args)) cache.delete(k);
     await Promise.all([...watchers].filter(w => matches(w.k, server, tool, args)).map(w => w.run()));
   }

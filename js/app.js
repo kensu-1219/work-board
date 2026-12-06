@@ -1151,7 +1151,7 @@ function drawCal() {
   el.style.setProperty("--evc", colHex || "var(--accent)");
   el.innerHTML = `<div class="cp-hd">${ICO.cal}<b>${EDIT ? "編輯行程" : S.calFor === "__evt" ? "新增日曆行程" : "加到 Google 日曆"}</b><span class="sp"></span>${!EDIT && sg.tpl.length ? `<select class="f cp-tpl" data-k="cal:tpl" aria-label="從近期行程帶入"><option value="">↺ 從近期行程帶入</option>${sg.tpl.map(e => `<option value="${esc(e.id)}">${esc(e.summary)}</option>`).join("")}</select>` : ""}</div>
   <div class="cp-body">
-    <label class="fld"><span>標題</span><input class="f cp-title" id="calTitle" data-k="cal:title" list="calTL" value="${esc(g("title"))}" placeholder="例如：跟 Even 開會" autocomplete="off"></label>
+    <label class="fld"><span>標題</span><input class="f cp-title" id="calTitle" data-k="cal:title" list="calTL" value="${esc(g("title"))}" placeholder="例如：週會" autocomplete="off"></label>
     <datalist id="calTL">${sg.tit.map(x => `<option value="${esc(x)}"></option>`).join("")}</datalist>
     ${EDIT && CE.recur ? `<div class="cp-scope"><span>這是重複行程，要改：</span><span class="rp-seg"><button type="button" data-calscope="one" aria-pressed="${CE.scope !== "all"}">只有這一次</button><button type="button" data-calscope="all" aria-pressed="${CE.scope === "all"}">整個系列</button></span></div>` : ""}
     <div class="cp-row"><label class="fld"><span>日期</span><button type="button" class="f dbtn" data-dp="k" data-dpkey="cal:date" data-val="${esc(g("date"))}"></button></label>
