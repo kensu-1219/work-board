@@ -1729,7 +1729,8 @@ async function setupStart() {
   MYNAME = nm; lsSet("kbt.name", nm); lsSet("kbt.sid", id); SIDS.work = id; applySpace(); spaceUI();
   $("#view").innerHTML = `<p class="empty">連線中…</p>`;
   if (!MCP) { const mcp = await window.claude?.use?.("mcp").catch(() => null); if (!mcp) { setupView("這個頁面無法連接 Google Sheets，請在 claude.ai 中開啟。"); return; } MCP = mcp; }
-  try { const v = await get("'輔助'!U1"); if (nm && (v[0] || [])[0] === "週報姓名") await put("'輔助'!U2", [[nm]]); }
+  // 先確認讀得到這份試算表；「週報姓名」欄（輔助!U）是選用的，舊版試算表沒有這一欄（超出範圍）也照常開始
+  try { await get("'專案總表'!A1"); const v = await get("'輔助'!U1").catch(er => { if (/exceeds grid limits|Unable to parse range/i.test((er && er.message) || "")) return []; throw er; }); if (nm && (v[0] || [])[0] === "週報姓名") await put("'輔助'!U2", [[nm]]); }
   catch (e) { const c = e && e.code; lsSet("kbt.sid", ""); SIDS.work = ""; setupView(c === "approval_required" || c === "not_in_manifest" ? "需要允許這個頁面使用 Google Sheets，再按一次 Start 並在跳出視窗按允許。" : c === "server_not_connected" || c === "needs_reauth" ? "還沒有連接 Google Sheets，請到 claude.ai 設定 → 連接器連接後再試。" : "讀不到這份試算表，請確認網址正確，而且是用這份模板建立的副本。" + (e && e.message ? "（Google 回覆：" + e.message + (e.status ? "，" + e.status : "") + "）" : "")); return; }
   render(true); watchSheets();
 }

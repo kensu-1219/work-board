@@ -229,6 +229,28 @@ async def main():
         check(not errs, "沒有 JavaScript 錯誤：" + "; ".join(errs[:3]))
         await ctx.close()
 
+        print("7b. 舊版試算表：輔助分頁沒有 U 欄（超出範圍）也能開始")
+        fk7 = Fake(base_data()); fk7.data["輔助"] = [[""] * 20 for _ in range(2)]
+        orig_get = fk7.get
+        def g7(rng, _o=orig_get):
+            if "'輔助'!U" in rng or "輔助!U" in rng: return None
+            return _o(rng)
+        fk7.get = g7
+        async def h7(route, request, _h=fk7.handle):
+            if "%E8%BC%94%E5%8A%A9'!U" in request.url or "輔助'!U" in urllib.parse.unquote(request.url):
+                return await route.fulfill(status=400, json={"error": {"message": "Range ('輔助'!U1) exceeds grid limits. Max rows: 3000, max columns: 20"}})
+            return await _h(route, request)
+        fk7.handle = h7
+        ctx, pg, errs = await new_page(b, port, fk7)
+        await pg.wait_for_selector("#setupGo")
+        await pg.fill("#setupUrl", f"https://docs.google.com/spreadsheets/d/{fk7.sid}/edit"); await pg.fill("#setupName", "測試")
+        await pg.click("#setupGo"); await pg.click("#wbAuth [data-wb-signin]")
+        try: await pg.wait_for_selector('[data-open="P002"]', timeout=8000); ok7 = True
+        except Exception: ok7 = False
+        check(ok7, "輔助!U 超出範圍時仍能完成設定、讀到看板")
+        check(not errs, "沒有 JavaScript 錯誤：" + "; ".join(errs[:3]))
+        await ctx.close()
+
         print("7. 錯的試算表網址")
         fake2 = Fake(base_data(), sid="OTHER")
         ctx, pg, errs = await new_page(b, port, fake2)
