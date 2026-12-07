@@ -1,0 +1,123 @@
+name: Claude 改需求
+# 通用流程（claude-bot-kit）。專案設定都在 .github/claude-bot.json，說明見 scripts/bot/README.md。
+on:
+  issues:
+    types: [labeled]
+concurrency:
+  group: claude-bot
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  pages: write
+jobs:
+  run:
+    if: github.event.label.name == 'claude'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: 檢查權限與本月額度
+        id: gate
+        env:
+          AUTHOR: ${{ github.event.issue.user.login }}
+          ACTOR: ${{ github.actor }}
+        run: node scripts/bot/gate.mjs
+
+      - name: 回覆「收到」
+        if: steps.gate.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "🤖 收到，開始處理（約 5–15 分鐘）。本月已用 US\$${{ steps.gate.outputs.spent }} / ${{ steps.gate.outputs.cap }}。"
+
+      - name: 額度用完
+        if: steps.gate.outputs.ok == 'over'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "⏸️ 本月額度已用完（US\$${{ steps.gate.outputs.spent }} / ${{ steps.gate.outputs.cap }}），下個月 1 號自動恢復。@${{ github.event.issue.user.login }}"
+
+      - name: 讀取補充留言（只收允許名單的人）
+        if: steps.gate.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          mkdir -p bot-out
+          gh issue view "$N" --repo "$GITHUB_REPOSITORY" --json comments \
+            | jq -r --argjson allow "$(jq -c '[.allow[] | ascii_downcase]' .github/claude-bot.json)" \
+              '.comments[] | select((.author.login | ascii_downcase) as $a | $allow | index($a)) | select(.body | startswith("🤖") or startswith("✅") or startswith("⚠️") or startswith("❌") or startswith("🤔") or startswith("⏸️") | not) | "- " + .author.login + "：" + .body' \
+            > bot-out/comments.txt || true
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.ok == 'true'
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.ok == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: 安裝
+        if: steps.gate.outputs.ok == 'true'
+        run: |
+          npm ci --prefix scripts/bot --no-audit --no-fund
+          pip install -q playwright==1.49.1 pillow
+          (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null 2>&1 || echo "中文字型安裝失敗，截圖文字可能變方框"
+
+      # 先把流程程式和 git 設定存到工作區外面：Claude 改不到之後要拿 GitHub 權杖執行的程式
+      - name: 保存流程程式
+        if: steps.gate.outputs.ok == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/bot"
+          cp -r scripts/bot/. "$RUNNER_TEMP/bot/"
+          cp .git/config "$RUNNER_TEMP/bot/gitconfig"
+          cp .github/claude-bot.json "$RUNNER_TEMP/bot/claude-bot.json"
+
+      - name: Claude 修改、測試、審查
+        if: steps.gate.outputs.ok == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CHROME: /usr/bin/google-chrome
+          SPENT: ${{ steps.gate.outputs.spent }}
+          CAP: ${{ steps.gate.outputs.cap }}
+        run: node "$RUNNER_TEMP/bot/run.mjs"
+
+      - name: 還原流程檔、截圖（改前／改後）
+        if: always() && steps.gate.outputs.ok == 'true'
+        env:
+          CHROME: /usr/bin/google-chrome
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+        run: |
+          cp "$RUNNER_TEMP/bot/gitconfig" .git/config
+          rm -rf .git/hooks
+          git config core.hooksPath /dev/null
+          restore() { git reset -q -- "$1" 2>/dev/null; git checkout HEAD -- "$1" 2>/dev/null; git clean -fdq -- "$1" 2>/dev/null; true; }
+          restore .github; restore scripts/bot
+          jq -r '.protect[]?' "$RUNNER_TEMP/bot/claude-bot.json" | while IFS= read -r p; do restore "$p"; done
+          [ "$(jq -r '.shots // empty' .github/claude-bot.json)" ] || { echo "沒有設定截圖"; exit 0; }
+          SITE=$(jq -r '.shots.site // "."' .github/claude-bot.json)
+          git worktree add -f /tmp/before HEAD || true
+          python3 "$RUNNER_TEMP/bot/shots.py" "/tmp/before/$SITE" bot-out/before bot-out/shots.json || true
+          python3 "$RUNNER_TEMP/bot/shots.py" "./$SITE" bot-out/after bot-out/shots.json || true
+
+      - name: 開 PR、合併、回報
+        if: always() && steps.gate.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+          BASE: ${{ github.event.repository.default_branch }}
+          # 不用 Claude 那一步可能改過的家目錄設定（~/.gitconfig、gh 設定）
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: '1'
+        run: |
+          export HOME="$(mktemp -d)" GH_CONFIG_DIR="$(mktemp -d)"
+          bash "$RUNNER_TEMP/bot/publish.sh"

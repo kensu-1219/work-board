@@ -1,0 +1,79 @@
+{
+  "_說明": "Claude 自動改需求的設定。allow＝可以提需求的 GitHub 帳號；改完這個檔就生效。欄位說明見 scripts/bot/README.md。",
+  "app": "work-board（工作看板網頁／PWA：專案、任務、工作紀錄、週報、Google 日曆；資料在使用者自己的 Google 試算表，桌機和手機都用）",
+  "allow": [
+    "kensu-1219"
+  ],
+  "owner": "kensu-1219",
+  "label": "claude",
+  "model": "claude-sonnet-5-5",
+  "reviewModel": "claude-sonnet-5-5",
+  "maxRounds": 2,
+  "maxUsdPerFix": 3,
+  "maxUsdPerReview": 0.5,
+  "monthlyCapUsd": 30,
+  "autoMerge": true,
+  "deployPages": true,
+  "liveNote": "網站約 1–2 分鐘後更新，重新整理頁面就會看到",
+  "protect": [
+    ".github/",
+    "scripts/bot/",
+    "CLAUDE.md",
+    "index.html",
+    "js/google.js",
+    "js/wish.js",
+    "js/demo.js",
+    "js/config.js"
+  ],
+  "dataFiles": [
+    "js/app.js"
+  ],
+  "rules": [
+    "先讀 CLAUDE.md，照裡面的「必守」做；repo 是公開的，不放任何真實資料（試算表 ID、人名、廠商、機台、email）。",
+    "介面上的按鈕與標籤用英文，資料分類和說明文字用繁體中文，風格和現有畫面一致；手機（約 393px 寬）一定要能用。",
+    "畫面邏輯在 js/app.js、樣式在 css/app.css；讀寫試算表一律走 MCP.callTool／watchTool／invalidate，不要直接呼叫 Google API。試算表欄位用固定欄位字母，不能插入或刪除欄位。",
+    "版本號：js/version.js 的 WB_VERSION 加一（小改加第三位，新功能加第二位），並在 CHANGELOG.md 最上面寫一段這次的更新（繁體中文、條列）。",
+    "新功能要在 tests/e2e.py 加對應的檢查（用假資料）。",
+    "index.html、js/google.js、js/demo.js、js/wish.js、js/config.js 是受保護的檔案，改了會被還原；需要改它們的需求，在 PR 說明寫出來請 repo 擁有者處理。"
+  ],
+  "reviewChecks": [
+    "手機與桌機版面、英文按鈕／中文說明是否合理",
+    "有沒有放進真實資料或直接呼叫 Google API",
+    "版本號與 CHANGELOG 是否更新",
+    "不可刪除或放寬 tests/e2e.py 既有的 check，也不可改 Fake／FakeGH 讓測試變寬鬆"
+  ],
+  "tests": [
+    {
+      "name": "語法檢查",
+      "cmd": "for f in js/*.js; do node --check \"$f\" || exit 1; done",
+      "agent": true
+    },
+    {
+      "name": "端對端測試",
+      "cmd": "python3 tests/e2e.py",
+      "needsChrome": true,
+      "timeoutMin": 15,
+      "failPrefix": "  ❌"
+    }
+  ],
+  "shots": {
+    "site": ".",
+    "setup": [
+      {
+        "waitFor": "#wbDemo"
+      },
+      {
+        "click": "#wbDemo"
+      },
+      {
+        "waitFor": "#wbDemoBar"
+      },
+      {
+        "wait": 2500
+      }
+    ],
+    "dismiss": [],
+    "start": "示範模式（假資料）的首頁",
+    "hint": "側欄檢視按鈕是 [data-v=proj|kanban|table|gantt|weekly]；專案卡片 [data-open=P001]（示範資料有 P001–P004）；設定 #setBtn；手機上側欄連結要先按 #mMore；許願 #wishBtn。"
+  }
+}

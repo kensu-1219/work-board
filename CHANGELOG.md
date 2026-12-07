@@ -1,5 +1,15 @@
 # 更新紀錄
 
+## 0.2.0 — 2026-12-07
+- 許願（Wish）：側欄新增「Wish」，在看板裡寫需求就會開 GitHub issue，Claude 自動修改、測試、審查後上線；可以看最近需求的狀態、補充說明再試一次。
+  - 第一次要連結 GitHub 鑰匙（建議 fine-grained token：只選這個 repo、只給 Issues 讀寫），只存在這個瀏覽器；和同網域的旅遊地圖共用。沒連結也能送，會開 GitHub 預填好的頁面（內容太長時改成複製到剪貼簿）。
+  - 提醒需求會公開，不要寫客戶、廠商、機台等工作內容。
+- 示範模式：設定畫面的「Try demo」或網址加 `?demo`，用假資料試用，不用登入；你的試算表設定和看板偏好都不受影響，Export weekly 也能試。自動修改流程的截圖也用它。
+- 審查後修正：示範提示改成畫面底部的小膠囊（原本會蓋住上方工具列）；Wish 的按鈕改英文、權限說明照實寫、沒鑰匙時不自動輪詢、補充再試先重新打開 issue、不在允許名單時不能送出；Issue 表單提醒不要寫工作內容；自動修改流程保護 CLAUDE.md、資料相關檔改成 js/app.js。
+- 裝上自動修改流程（claude-bot-kit 1.0.0）：`.github/claude-bot.json`、Issue 表單、Actions。
+- 版本號改放 `js/version.js`。
+- 測試：e2e 加示範模式與許願兩組情境（假 GitHub API）；在 Actions 用系統 Chrome 執行。
+
 ## 0.1.1 — 2026-12-07
 - 填入官方網站的 Google OAuth 用戶端 ID（`js/config.js`），kensu-1219.github.io 上不用再自己貼 ID。
 
