@@ -361,7 +361,7 @@ async def main():
         await pg.click("#wbWish [data-w=send]"); await pg.wait_for_timeout(800)
         post = [l for l in GH.log if l["m"] == "POST" and l["p"].endswith("/issues")]
         check(len(post) == 1 and post[0]["b"]["title"] == "[需求] 按鈕沒反應" and post[0]["b"]["labels"] == ["claude"], "送出 issue：標題、claude 標籤")
-        check("【有東西壞了】" in post[0]["b"]["body"] and "v0.2.0" in post[0]["b"]["body"], "內容帶類型與版本")
+        check("【有東西壞了】" in post[0]["b"]["body"] and ("v" + re.search(r'WB_VERSION = "([^"]+)"', open(os.path.join(ROOT, "js", "version.js"), encoding="utf-8").read()).group(1)) in post[0]["b"]["body"], "內容帶類型與版本")
         check(post[0]["auth"] == "Bearer ghp_" + "a" * 36 and "/repos/kensu-1219/work-board/" in post[0]["p"], "送到 work-board、帶鑰匙")
         lst = await pg.inner_text("#wsList")
         check("#1 按鈕沒反應" in lst and "沒完成" in lst, f"最近的許願列出狀態（{lst[:40]!r}）")
