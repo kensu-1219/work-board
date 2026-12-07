@@ -673,7 +673,7 @@ function wkStat(logs) {
   const mx = inc[inc.length - 1].date, ws = addD(mx, -((mx.getDay() + 6) % 7)), wk = isoWeek(mx);
   const cur = inc.filter(x => x.date >= ws), old = inc.filter(x => x.date < ws);
   const st = cur.length === 1 ? wk + ": " + cur[0].text : wk + ":\n" + cur.map(x => (x.date.getMonth() + 1) + "/" + x.date.getDate() + " " + x.text).join("\n");
-  return { st, hist: old.map(x => isoWeek(x.date) + ": " + x.text).join("\n"), wk, curRows: new Set(cur.map(x => x.src + x.row)) };
+  return { st, hist: old.slice().reverse().map(x => isoWeek(x.date) + ": " + x.text).join("\n"), wk, curRows: new Set(cur.map(x => x.src + x.row)) };
 }
 function wkRows(m) {
   if (S.wkCache && S.wkCache.m === m) return S.wkCache.rows;
