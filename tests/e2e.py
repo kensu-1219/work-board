@@ -119,39 +119,10 @@ async def new_page(b, port, fake, vp=None, client_id="test.apps.googleuserconten
     await pg.route(re.compile(r"https://(sheets\.googleapis\.com|www\.googleapis\.com/calendar|oauth2\.googleapis\.com)/.*"), fake.handle)
     await pg.route("**/js/config.js", lambda r: r.fulfill(body=f'window.WB_CONFIG={{clientId:"{client_id}"}};', content_type="text/javascript"))
     await pg.route(re.compile(r"https://cdn(js)?\..*"), lambda r: r.abort())
-    await pg.route(re.compile(r"https://api\.github\.com/.*"), GH.handle)
+    await pg.route(re.compile(r"https://api\.github\.com/.*"), lambda r: r.abort())  # 看板不該連 GitHub
     await pg.goto(f"http://127.0.0.1:{port}/index.html")
     return ctx, pg, errs
 
-class FakeGH:
-    """假 GitHub API：許願（wish.js）用。不碰真的 GitHub。"""
-    def __init__(self): self.reset()
-    def reset(self):
-        self.log, self.issues, self.allow = [], [], ["kensu-1219"]
-    async def handle(self, route, request):
-        u = urllib.parse.urlparse(request.url); path, m = u.path, request.method
-        body = json.loads(request.post_data) if request.post_data else None
-        self.log.append({"m": m, "p": path, "b": body, "auth": request.headers.get("authorization", "")})
-        auth = request.headers.get("authorization", "")
-        if path == "/user":
-            if auth != "Bearer ghp_" + "a" * 36: return await route.fulfill(status=401, json={"message": "Bad credentials"})
-            return await route.fulfill(json={"login": "kensu-1219"})
-        if path.endswith("/contents/.github/claude-bot.json"):
-            import base64
-            c = base64.b64encode(json.dumps({"allow": self.allow, "app": "中文"}, ensure_ascii=False).encode()).decode()
-            return await route.fulfill(json={"content": c})
-        if path.endswith("/issues") and m == "POST":
-            n = len(self.issues) + 1
-            it = {"number": n, "title": body["title"], "body": body["body"], "labels": [{"name": l} for l in body.get("labels", [])], "state": "open", "comments": 1, "html_url": f"https://github.com/x/issues/{n}", "created_at": "2026-12-07T00:00:00Z", "updated_at": "2026-12-07T00:00:00Z", "user": {"login": "kensu-1219"}}
-            self.issues.insert(0, it); return await route.fulfill(status=201, json=it)
-        if path.endswith("/issues") and m == "GET": return await route.fulfill(json=self.issues)
-        if re.search(r"/issues/\d+/comments$", path) and m == "GET":
-            return await route.fulfill(json=[{"user": {"type": "Bot"}, "body": "❌ 測試沒過\n細節"}])
-        if re.search(r"/issues/\d+/comments$", path) and m == "POST": return await route.fulfill(status=201, json={"id": 1})
-        if re.search(r"/issues/\d+/labels", path): return await route.fulfill(status=200 if m != "DELETE" else 200, json=[])
-        if re.search(r"/issues/\d+$", path) and m == "PATCH": return await route.fulfill(json={})
-        return await route.fulfill(status=404, json={"message": "Not Found"})
-GH = FakeGH()
 
 async def main():
     port = serve()
@@ -327,7 +298,6 @@ async def main():
         await ctx.close()
 
         print("12. 示範模式：不用登入、假資料、可寫入、不動真實設定")
-        GH.reset()
         ctx, pg, errs = await new_page(b, port, Fake(base_data()))
         await pg.wait_for_selector("#wbDemo")
         await pg.click("#wbDemo"); await pg.wait_for_selector("#wbDemoBar", timeout=8000); await pg.wait_for_timeout(1500)
@@ -366,48 +336,6 @@ async def main():
         await pg.click("#wbDemoExit"); await pg.wait_for_selector("#wbAuth [data-wb-signin]", timeout=8000)
         check(await pg.evaluate("localStorage.getItem('kbt.sid')") == fk.sid, "示範前後，真實試算表設定不變")
         check(len(fk.log) == 0, "示範期間沒有任何 Google API 請求")
-        await ctx.close()
-
-        print("13. 許願（Wish）：連結鑰匙、送出、看狀態、補充再試、沒鑰匙改開 GitHub")
-        GH.reset()
-        ctx, pg, errs = await new_page(b, port, Fake(base_data()))
-        await pg.evaluate("sessionStorage.setItem('wb.demo','1')"); await pg.reload(); await pg.wait_for_selector("#wishBtn", timeout=8000)
-        await pg.click("#wishBtn"); await pg.wait_for_selector("#wbWish:not([hidden]) #wsTitle")
-        check("公開" in await pg.inner_text("#wbWish"), "提醒需求會公開")
-        await pg.screenshot(path=os.path.join(OUT, "13_wish.png"))
-        await pg.click("#wbWish [data-w=token]"); await pg.fill("#wsTok", "ghp_bad"); await pg.click("#wbWish [data-w=tokOk]")
-        check("格式不對" in await pg.inner_text("#wsTokMsg"), "鑰匙格式錯誤會提示")
-        await pg.fill("#wsTok", "ghp_" + "b" * 36); await pg.click("#wbWish [data-w=tokOk]"); await pg.wait_for_timeout(400)
-        check("不認得" in await pg.inner_text("#wsTokMsg"), "錯的鑰匙（401）會提示")
-        await pg.fill("#wsTok", "ghp_" + "a" * 36); await pg.click("#wbWish [data-w=tokOk]"); await pg.wait_for_selector("#wbWish .who", timeout=5000)
-        check("kensu-1219" in await pg.inner_text("#wbWish .who"), "連結成功，顯示帳號")
-        await pg.click("#wbWish [data-w=kind][data-k=bug]")
-        await pg.fill("#wsTitle", "按鈕沒反應"); await pg.fill("#wsWhat", "在首頁按 Done 沒反應 <b>中文</b>")
-        await pg.click("#wbWish [data-w=send]"); await pg.wait_for_timeout(800)
-        post = [l for l in GH.log if l["m"] == "POST" and l["p"].endswith("/issues")]
-        check(len(post) == 1 and post[0]["b"]["title"] == "[需求] 按鈕沒反應" and post[0]["b"]["labels"] == ["claude"], "送出 issue：標題、claude 標籤")
-        check("【有東西壞了】" in post[0]["b"]["body"] and ("v" + re.search(r'WB_VERSION = "([^"]+)"', open(os.path.join(ROOT, "js", "version.js"), encoding="utf-8").read()).group(1)) in post[0]["b"]["body"], "內容帶類型與版本")
-        check(post[0]["auth"] == "Bearer ghp_" + "a" * 36 and "/repos/kensu-1219/work-board/" in post[0]["p"], "送到 work-board、帶鑰匙")
-        lst = await pg.inner_text("#wsList")
-        check("#1 按鈕沒反應" in lst and "沒完成" in lst, f"最近的許願列出狀態（{lst[:40]!r}）")
-        check(await pg.locator("#wbWish .it b").count() == 0, "標題裡的 HTML 有跳脫")
-        await pg.click("#wbWish [data-w=retry]"); await pg.fill("#wsMore", "還是不行"); await pg.click("#wbWish [data-w=retryOk]"); await pg.wait_for_timeout(500)
-        ms = [l["m"] + " " + l["p"].split("/issues/")[-1] for l in GH.log if "/issues/1" in l["p"]]
-        check(any(x.startswith("POST 1/comments") for x in ms) and any(x.startswith("DELETE 1/labels") for x in ms) and any(x == "POST 1/labels" for x in ms), f"補充再試：留言、拿掉再加標籤（{ms}）")
-        await pg.keyboard.press("Escape"); check(await pg.locator("#wbWish[hidden]").count() == 1, "Esc 關閉")
-        check(not errs, "沒有 JavaScript 錯誤：" + "; ".join(errs[:3]))
-        await ctx.close()
-        # 沒鑰匙 → 開 GitHub 預填頁
-        ctx, pg, errs = await new_page(b, port, Fake(base_data()), vp={"width": 393, "height": 852})
-        await pg.evaluate("sessionStorage.setItem('wb.demo','1')"); await pg.reload(); await pg.wait_for_timeout(800)
-        await pg.evaluate("window.open=(u)=>{window.__opened=u}; WBWish.open()")
-        await pg.fill("#wsTitle", "想要顏色標籤"); await pg.click("#wbWish [data-w=send]")
-        u = await pg.evaluate("window.__opened") or ""
-        check("github.com/kensu-1219/work-board/issues/new" in u and "template=claude-request.yml" in u, "沒鑰匙時開 GitHub 預填頁")
-        await pg.evaluate("WBWish.open()"); await pg.screenshot(path=os.path.join(OUT, "13_wish_phone.png"))
-        sw = await pg.evaluate("document.documentElement.scrollWidth")
-        check(sw <= 393, f"手機許願視窗沒有橫向捲動（{sw}px）")
-        check(not errs, "沒有 JavaScript 錯誤：" + "; ".join(errs[:3]))
         await ctx.close()
 
         print("10. 手機 393px")
