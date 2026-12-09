@@ -9,7 +9,7 @@ function applySpace() {
   PERSONAL = SPACE === "personal"; document.documentElement.dataset.space = SPACE;
   SID = SIDS[SPACE]; PKEY = "kbt3"; SHEET_URL = "https://docs.google.com/spreadsheets/d/" + SID + "/edit";
   CATS = PERSONAL ? ["規劃", "預訂", "採買", "手續", "聯絡", "其他"] : ["採購報價", "原廠溝通", "授權申請", "現場作業", "調機校正", "問題排除", "文件"];
-  CTYPES = PERSONAL ? ["家人", "朋友", "店家", "機構", "其他"] : ["原廠", "客戶", "供應商", "MSS", "內部", "其他"];
+  CTYPES = PERSONAL ? ["家人", "朋友", "店家", "機構", "其他"] : ["原廠", "客戶", "供應商", "外包", "內部", "其他"];
   TYPES = PERSONAL ? ["規劃", "手續", "採買", "日常", "活動"] : ["安裝", "校正與參數", "開發", "文件與制度", "研討培訓"];
   TOPICS = PERSONAL ? ["旅遊", "居家", "健康", "學習", "家人", "採買"] : ["TEM", "Proposal", "Seminar", "SOP", "ISO"];
 }
