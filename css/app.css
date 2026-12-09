@@ -482,7 +482,7 @@ table.tt{border-collapse:collapse;width:100%;min-width:1480px;font-size:13px;tab
 .ti .h{align-items:baseline}.ti .h .id{padding-top:0}
 .ti .h .hlog{flex:none;align-self:center;min-height:24px;padding:0 9px;font-size:12px;font-weight:700;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line-2));background:var(--surface)}
 .ti .h .hlog:hover{background:var(--accent-bg)}
-.ti .h .tn-e{flex:none;align-self:center;font-size:12px;margin:0 2px 0 -2px}
+.ti .h .tn-e{flex:none;align-self:center;font-size:12px;margin:0}
 .ti .h{flex-wrap:wrap;row-gap:6px}.ti .h .n{min-width:min(11em,100%)}
 .tn-ed{display:flex;flex-direction:column;gap:4px;margin:8px 0 2px}.tn-ed .tn-lb{font-size:11px;font-weight:700;color:var(--muted)}.tn-ed textarea.f{min-height:42px;font-weight:700}
 .plog-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:10px}
@@ -1026,3 +1026,7 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 [data-space="personal"] .tnm,[data-space="personal"] .ti .h .n{color:inherit}
 [data-space="personal"] .tfoot{background:transparent;letter-spacing:.2em;border-top:1px dashed var(--line-2)}
 [data-space="personal"] .tfoot:hover{background:var(--fg);color:var(--surface)}
+
+/* v72 */
+.ti .h .tst{flex:none;align-self:center}
+@media (max-width:560px){.ti .h .tst+.n{flex:1 1 8em;min-width:8em}}
