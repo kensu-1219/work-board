@@ -3,6 +3,9 @@
 """
 import asyncio, json, os, re, sys, threading, functools, http.server, socketserver, urllib.parse
 from playwright.async_api import async_playwright
+import datetime
+# 假日曆行程放在「明天」（台北時間），不寫死日期，否則日期一過看板就不顯示
+EV_DAY = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))) + datetime.timedelta(days=1)).strftime("%Y-%m-%d")
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "tests", "out"); os.makedirs(OUT, exist_ok=True)
@@ -37,7 +40,7 @@ def base_data(n_tasks=2, n_logs=1):
 class Fake:
     def __init__(self, data, sid="1TestSheetIdAbCdEfGhIjKlMnOpQrStUvWxYz012345"):
         self.data, self.sid, self.log, self.fail401, self.slow = data, sid, [], 0, 0
-        self.events = [{"id": "ev1", "status": "confirmed", "summary": "測試會議", "start": {"dateTime": "2026-12-08T10:00:00+08:00"}, "end": {"dateTime": "2026-12-08T11:00:00+08:00"}, "organizer": {"email": "me@example.com", "self": True}, "htmlLink": "https://calendar.google.com/x"}]
+        self.events = [{"id": "ev1", "status": "confirmed", "summary": "測試會議", "start": {"dateTime": EV_DAY + "T10:00:00+08:00"}, "end": {"dateTime": EV_DAY + "T11:00:00+08:00"}, "organizer": {"email": "me@example.com", "self": True}, "htmlLink": "https://calendar.google.com/x"}]
     def get(self, rng):
         sh, r1, c1, r2, c2 = parse(rng); g = self.data.get(sh)
         if g is None: return None
