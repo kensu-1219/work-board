@@ -227,8 +227,9 @@ function pCard(p, m) {
     <span class="pg">${trk(p.prog)}${pct(p.prog)}</span>
     <span class="du${d.late ? " late" : ""}">${esc(d.t)}<small>${esc(d.sub)}</small></span>
     <span class="bds">${b.join("")}</span></span></button>`;
-  if (!open) return `<article class="card">${head}</article>`;
-  return `<article class="card open">${head}<div class="cb">${pLeft(p)}${pRight(p, m)}</div><button type="button" class="cfoot" data-open="${esc(p.id)}" aria-label="收合 ${esc(p.name)}">Collapse <span aria-hidden="true">▲</span></button></article>`;
+  const pcv = ` style="--pc:${hdrColor(p, m)}"`;
+  if (!open) return `<article class="card"${pcv}>${head}</article>`;
+  return `<article class="card open"${pcv}>${head}<div class="cb">${pLeft(p)}${pRight(p, m)}</div><button type="button" class="cfoot" data-open="${esc(p.id)}" aria-label="收合 ${esc(p.name)}">Collapse <span aria-hidden="true">▲</span></button></article>`;
 }
 function textEditor(k, val, ph, cls) {
   const editing = k in S.forms;
@@ -297,12 +298,12 @@ function taskItem(t, p, m) {
     return `<div class="ti tc${OPEN(t.status) ? "" : " dim"}" style="--c:${SCOL[t.status] || "var(--todo)"}"><button type="button" class="trow" data-topen="${esc(t.id)}" aria-expanded="false">
       <span class="tst">${esc(t.status || "未設")}</span><span class="tnm">${esc(t.content)}</span>
       <span class="tmeta">${wait ? `<span class="twait">等待回覆</span>` : ""}${t.prog != null && OPEN(t.status) ? `<span>${Math.round((t.prog || 0) * 100)}%</span>` : ""}${t.due ? `<span class="${d0.late ? "late" : ""}">${esc(md(t.due))}</span>` : ""}</span>
-      <span class="tchev" aria-hidden="true">▾</span>${last ? `<span class="tlast">${esc(md(last.date) || "")}　${esc(String(last.text || "").split("\n")[0])}</span>` : ""}</button></div>`;
+      <span class="tchev" aria-hidden="true"><svg class="tchv" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${last ? `<span class="tlast">${esc(md(last.date) || "")}　${esc(String(last.text || "").split("\n")[0])}</span>` : ""}</button></div>`;
   }
   const d = dueTxt(t.due, t.status), nk = "t:" + t.id + ":note", nOpen = S.noteOpen.has(t.id); const tnk = "t:" + t.id + ":content", tnEd = tnk in S.forms;
   const note = (nk in S.forms) ? textEditor(nk, t.note, "備註") : (t.note ? `<div class="nt">${esc(t.note)}</div><button type="button" class="btn link" data-edit="${esc(nk)}" style="font-size:12px;align-self:flex-start">Edit note</button>` : `<button type="button" class="btn link" data-edit="${esc(nk)}" style="font-size:12px;align-self:flex-start">+ Note</button>`);
   return `<div class="ti${OPEN(t.status) ? "" : " dim"}" style="--c:${SCOL[t.status] || "var(--todo)"}">
-    <div class="h"><button type="button" class="tcol" data-topen="${esc(t.id)}" aria-expanded="true" aria-label="收合任務">▴</button>${tnEd ? `<span class="n">${esc(t.content)}</span>` : `<span class="n tn-e" data-edit="${esc(tnk)}" title="點一下修改任務名稱" style="cursor:text">${esc(t.content)}</span>`}<span class="id">${esc(t.id)}${t.cat ? " · " + esc(t.cat) : ""}${t.collab ? " · " + esc(t.collab) : ""}</span>${("new:tl:" + t.id) in S.forms ? "" : `<button type="button" class="btn sm hlog" data-logfor="${esc(t.id)}">＋ Log</button>`}${tdelBtn(t, p)}</div>
+    <div class="h" data-thead="${esc(t.id)}" title="點一下空白處收合任務">${tnEd ? `<span class="n">${esc(t.content)}</span>` : `<span class="n tn-e" data-edit="${esc(tnk)}" title="點一下修改任務名稱" style="cursor:text">${esc(t.content)}</span>`}<span class="id">${esc(t.id)}${t.cat ? " · " + esc(t.cat) : ""}${t.collab ? " · " + esc(t.collab) : ""}</span>${("new:tl:" + t.id) in S.forms ? "" : `<button type="button" class="btn sm hlog" data-logfor="${esc(t.id)}">＋ Log</button>`}${tdelBtn(t, p)}<button type="button" class="tcol" data-topen="${esc(t.id)}" aria-expanded="true" aria-label="收合任務"><svg class="tchv" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     ${tnEd ? `<div class="tn-ed"><span class="tn-lb">任務名稱</span>${textEditor(tnk, t.content, "任務名稱", "txt")}</div>` : ""}
     <div class="ctl">
       <label>狀態<select class="f" data-set="t:${esc(t.id)}:status">${opts(ST_T, t.status, t.status ? "" : "未設")}</select></label>
@@ -311,7 +312,7 @@ function taskItem(t, p, m) {
       <label class="${d.late ? "late" : ""}">期限<button type="button" class="f dbtn" data-dp="set" data-dpkey="t:${esc(t.id)}:due" data-val="${iso(t.due)}"></button>${d.sub ? `<span>${esc(d.sub)}</span>` : ""}</label>
       <label>重複<select class="f" data-set="t:${esc(t.id)}:rep">${REPS.map(r => `<option value="${r}"${r === t.rep ? " selected" : ""}>${r || "不重複"}</option>`).join("")}</select></label>
       <button type="button" class="btn link calbtn" data-calfor="${esc(t.id)}" title="在 Google 日曆建立有時間的行程，手機會準時提醒">${ICO.bell}Calendar</button>
-    </div>${note}${taskLog(t, p, m)}</div>`;
+    </div>${note}${taskLog(t, p, m)}<button type="button" class="tfoot" data-topen="${esc(t.id)}" aria-label="收合 ${esc(t.content)}">Collapse <span aria-hidden="true">▲</span></button></div>`;
 }
 function pRight(p, m) {
   const ts = p.tasks.slice().sort((a, b) => (OPEN(a.status) ? 0 : 1) - (OPEN(b.status) ? 0 : 1) || ((a.due ? +a.due : 9e15) - (b.due ? +b.due : 9e15)));
@@ -1396,7 +1397,8 @@ document.addEventListener("click", async e => {
     const gd = t.closest("[data-gdel]"); if (gd) { S.calGuests.splice(+gd.dataset.gdel, 1); drawCal(); const gi = $("#calGuest"); gi && gi.focus(); return; }
     if (t.closest("[data-gadd]")) { addGuest(); return; }
   }
-  const to = t.closest("[data-topen]"); if (to) { const id = to.dataset.topen, opening = !S.tOpen.has(id); opening ? S.tOpen.add(id) : S.tOpen.delete(id); persist(); render(true); const el = document.querySelector(`.ti [data-topen="${CSS.escape(id)}"]`); if (opening) reveal(el && el.closest(".ti")); else if (el) { const r = el.getBoundingClientRect(); if (r.top < 70) toTop(el.closest(".ti")); } return; }
+  const thd = t.closest("[data-thead]"); if (thd && !t.closest("button,a,select,input,textarea,label,[data-edit],[data-dp]") && !String(getSelection() || "")) { const id = thd.dataset.thead; S.tOpen.delete(id); Object.keys(S.forms).forEach(k => { if (k.includes(id)) delete S.forms[k]; }); persist(); render(true); const el = document.querySelector(`.ti [data-topen="${CSS.escape(id)}"]`); if (el && el.getBoundingClientRect().top < 70) toTop(el.closest(".ti")); return; }
+  const to = t.closest("[data-topen]"); if (to) { const id = to.dataset.topen, opening = !S.tOpen.has(id); if (opening) S.tOpen.add(id); else { S.tOpen.delete(id); Object.keys(S.forms).forEach(k => { if (k.includes(id)) delete S.forms[k]; }); } persist(); render(true); const el = document.querySelector(`.ti [data-topen="${CSS.escape(id)}"]`); if (opening) reveal(el && el.closest(".ti")); else if (el) { const r = el.getBoundingClientRect(); if (r.top < 70) toTop(el.closest(".ti")); } return; }
   if (t.closest("[data-collapseall]")) { S.open.clear(); persist(); render(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const xw = t.closest("#expWeekly"); if (xw) { exportWeekly(xw); return; }
   if (t.closest("[data-qtall]")) { S.qtAll = !S.qtAll; render(true); return; }

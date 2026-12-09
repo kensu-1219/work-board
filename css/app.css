@@ -1001,3 +1001,27 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .spaceseg button{position:relative;white-space:nowrap}
 .spaceseg .sbadge{position:absolute;top:-7px;right:4px;z-index:2;margin:0;box-sizing:border-box;height:17px;min-width:17px;padding:0 4px;display:flex;align-items:center;justify-content:center;font:800 10px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums lining-nums;vertical-align:0;pointer-events:none;box-shadow:0 0 0 2px var(--bg)}
 [data-space="personal"] .spaceseg .sbadge{border-radius:0;letter-spacing:0;box-shadow:none}
+/* v69 tasks: tinted with the project colour so a task block stands apart from its status pill; header click / footer collapses like a project */
+:root{--tk:12%;--tn:35%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-mode="light"]){--tk:32%;--tn:0%}}
+:root[data-mode="dark"],:root[data-theme="dark"]{--tk:32%;--tn:0%}
+.ti{border-color:color-mix(in srgb,var(--pc,var(--hdr)) calc(var(--tk) * 2),var(--line))}
+.ti .h{background:color-mix(in srgb,var(--pc,var(--hdr)) var(--tk),var(--surface));border-bottom-color:color-mix(in srgb,var(--pc,var(--hdr)) calc(var(--tk) * 2),var(--line));cursor:pointer;align-items:center}
+.ti .h:hover{background:color-mix(in srgb,var(--pc,var(--hdr)) calc(var(--tk) + 5%),var(--surface))}
+.ti .h .n{color:color-mix(in srgb,var(--pc,var(--hdr)) var(--tn),var(--fg))}
+.trow{background:color-mix(in srgb,var(--pc,var(--hdr)) calc(var(--tk) / 2),var(--surface))}
+.trow:hover{background:color-mix(in srgb,var(--pc,var(--hdr)) var(--tk),var(--surface))}
+.tnm{color:color-mix(in srgb,var(--pc,var(--hdr)) var(--tn),var(--fg))}
+.tchv{width:16px;height:16px;display:block;margin:auto;color:var(--faint);transition:transform .15s}
+.tcol{order:9;flex:none;display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:7px;margin-right:-4px}
+.tcol .tchv{transform:rotate(90deg);color:var(--muted)}
+.tcol:hover{background:color-mix(in srgb,var(--pc,var(--hdr)) 14%,transparent)}
+.tfoot{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px calc(var(--px) * -1) calc(var(--py) * -1);width:calc(100% + var(--px) * 2);border:0;border-top:1px solid var(--line);background:var(--sunken);color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:6px;cursor:pointer}
+.tfoot:hover{color:var(--fg);background:color-mix(in srgb,var(--pc,var(--hdr)) 10%,var(--surface))}
+@media (max-width:560px){.ti .h .tcol{align-self:flex-start}}
+[data-space="personal"] .ti{border-color:var(--line)}
+[data-space="personal"] .ti .h:hover{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+[data-space="personal"] .trow{background-color:transparent}
+[data-space="personal"] .tnm,[data-space="personal"] .ti .h .n{color:inherit}
+[data-space="personal"] .tfoot{background:transparent;letter-spacing:.2em;border-top:1px dashed var(--line-2)}
+[data-space="personal"] .tfoot:hover{background:var(--fg);color:var(--surface)}

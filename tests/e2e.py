@@ -159,6 +159,16 @@ async def main():
         check(any("valueInputOption=USER_ENTERED" in l["u"] and l["b"]["values"] == [["新名稱：對位校正"]] for l in puts), "PUT 寫入任務名稱（USER_ENTERED）")
         check(fake.data["任務細項"][1][3] == "新名稱：對位校正", "假試算表 任務細項!D2 已更新")
 
+        print("2b. 任務收合：點標題列空白處、底部 Collapse")
+        t_open = lambda: pg.locator('select[data-set="t:T001:status"]').count()
+        await pg.click('.ti [data-thead="T001"] .id'); await pg.wait_for_timeout(300)
+        check(await t_open() == 0 and await pg.locator('.trow[data-topen="T001"]').count() == 1, "點任務標題列空白處收合任務")
+        await pg.click('.trow[data-topen="T001"]'); await pg.wait_for_timeout(300)
+        check(await t_open() == 1, "點收合的任務列展開")
+        await pg.click('.tfoot[data-topen="T001"]'); await pg.wait_for_timeout(300)
+        check(await t_open() == 0, "任務底部 Collapse 收合")
+        await pg.click('.trow[data-topen="T001"]'); await pg.wait_for_timeout(300)
+
         print("3. 狀態下拉（含 null 略過儲存格）")
         sel = pg.locator('select[data-set="t:T001:status"]')
         await sel.select_option("完成"); await pg.wait_for_timeout(1200)

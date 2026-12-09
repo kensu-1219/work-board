@@ -1,5 +1,10 @@
 # 更新紀錄
 
+## 0.3.1 — 2026-12-09
+- 任務區塊改用專案的顏色（標題列淡色底、收合的任務列淡色底），和狀態標籤分得開；深色模式也看得出來。
+- 任務收合和專案一樣：點任務標題列的空白處、右邊的箭頭，或任務底部的「Collapse ▲」就收起來；點任務名稱仍是改名稱。
+- 測試：新增任務收合檢查（點標題列、點收合列展開、底部 Collapse）。
+
 ## 0.3.0 — 2026-12-09
 - 拿掉側欄的 Wish（許願）和自動修改流程（claude-bot）：需求改在擁有者的私人來源處理。刪除 `js/wish.js`、`.github/workflows/claude-bot.yml`、`.github/claude-bot.json`、`.github/ISSUE_TEMPLATE/claude-request.yml`、`scripts/bot/`。
 - Content-Security-Policy 拿掉 api.github.com：看板不再連 GitHub。
