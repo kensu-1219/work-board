@@ -25,10 +25,6 @@
 - 登入權杖只存在瀏覽器分頁（sessionStorage），關掉分頁就清除；設定面板的 **Sign out** 會向 Google 撤銷權杖。
 - 你的試算表網址與名字存在這台裝置的瀏覽器（localStorage）。
 
-## 許願給 Claude
-
-側欄 **Wish**：寫下想改的地方，會在這個 repo 開一個 Issue，GitHub Actions 讓 Claude 自動修改、測試、審查，通過後上線（流程見 `scripts/bot/`）。只有 `.github/claude-bot.json` 允許名單裡的帳號送的需求會被處理。Issue 是公開的，不要寫工作內容。
-
 ## 自己架設
 
 1. Fork 這個 repo，開啟 GitHub Pages（Settings → Pages → Branch: main / root）。
@@ -45,12 +41,10 @@
 | `js/google.js` | 轉接器：在 claude.ai 以外，用 Google 登入＋Sheets／Calendar REST API 提供 `window.claude.use("mcp")` 同一組介面。在 claude.ai 裡不做事 |
 | `js/config.js` | Google OAuth 用戶端 ID |
 | `js/demo.js` | 示範模式：記憶體假資料，不登入 |
-| `js/wish.js` | 許願：在看板裡開 GitHub Issue |
 | `js/version.js` | 版本號 |
-| `.github/`、`scripts/bot/` | 自動修改流程（claude-bot） |
 | `tests/e2e.py` | Playwright 測試，攔下所有 Google 請求換成假資料，不碰真實帳號 |
 
-同一份 `js/app.js` 也能貼回 claude.ai 當 artifact 使用（那時走 claude.ai 的連接器）。
+同一份 `js/app.js` 也能貼回 claude.ai 當 artifact 使用（那時走 claude.ai 的連接器）。`index.html`、`css/app.css`、`js/app.js` 由擁有者的私人來源產生，請不要直接改這三個檔（見 CLAUDE.md）。
 
 ## 測試
 

@@ -1,5 +1,10 @@
 # 更新紀錄
 
+## 0.3.0 — 2026-12-09
+- 拿掉側欄的 Wish（許願）和自動修改流程（claude-bot）：需求改在擁有者的私人來源處理。刪除 `js/wish.js`、`.github/workflows/claude-bot.yml`、`.github/claude-bot.json`、`.github/ISSUE_TEMPLATE/claude-request.yml`、`scripts/bot/`。
+- Content-Security-Policy 拿掉 api.github.com：看板不再連 GitHub。
+- 測試：拿掉許願情境；所有 GitHub API 請求一律擋下。
+
 ## 0.2.4 — 2026-12-09
 - 聯絡類型的選項換成通用名稱（外包）。
 - 程式碼改由私人來源統一產生：`index.html`、`css/app.css`、`js/app.js` 之後不要直接改，改了會在下次產生時被擋下。
