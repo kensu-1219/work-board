@@ -169,6 +169,11 @@ async def main():
         check(await t_open() == 0, "任務底部 Collapse 收合")
         await pg.click('.trow[data-topen="T001"]'); await pg.wait_for_timeout(300)
 
+        print("2c. Suggestions 分組")
+        sgh = await pg.locator('.pl-sug .sgh').count()
+        check(await pg.locator('.pl-sug .sg').count() == await pg.locator('.pl-sug .sgg .sgl .sg').count() and (sgh >= 1 or await pg.locator('.pl-sug .sg').count() == 0), "Suggestions 的項目都在分組內（此畫面可能沒有項目）")
+        check(await pg.locator('.pl-sug > .sgl').count() == 0, "Suggestions 沒有未分組的清單")
+
         print("3. 狀態下拉（含 null 略過儲存格）")
         sel = pg.locator('select[data-set="t:T001:status"]')
         await sel.select_option("完成"); await pg.wait_for_timeout(1200)

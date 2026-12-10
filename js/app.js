@@ -398,6 +398,7 @@ function planList(m) {
   const pl = m.T.filter(t => t.plan && ((LIVE(t.status) && days(t.plan) <= 0) || (t.status === "完成" && t.done && days(t.done) === 0 && days(t.plan) <= 0)));
   return pl.sort((a, b) => (a.status === "完成") - (b.status === "完成") || (a.due ? +a.due : 9e15) - (b.due ? +b.due : 9e15) || a.row - b.row);
 }
+const SUGG = [["t", "Tasks"], ["f", "Follow-up"], ["s", "Schedule"]];
 function planSuggest(m) {
   const it = [], seen = new Set(), planned = t => t.plan && days(t.plan) <= 0;
   m.P.forEach(p => { if (!OPEN(p.status) || p.inbox) return;
@@ -437,7 +438,7 @@ function renderPlan(m, n) {
     <div class="qa${qp.err && (S.drafts["qa:text"] || "").trim() ? " bad" : ""}"><span class="qa-plus" aria-hidden="true">+</span><input class="qa-in" id="qaIn" data-k="qa:text" value="${esc(S.drafts["qa:text"] || "")}" placeholder="新增任務，例如：週五前回 供應商報價 #P002" autocomplete="off" enterkeyhint="done" aria-label="快速新增任務"><button type="button" class="qt-go" data-qaadd aria-label="加入">${ICO.up}</button></div>
     <div class="qa-prev" id="qaPrev">${qaPrevHTML(qp, S.drafts["qa:text"] || "")}</div>
     <div class="tiles">${tile('data-v="weekly"', "Weekly", `${N.done}<small>/${N.done + N.todo}</small>`, "tc1", N.todo ? "待寫 " + N.todo + " 項" : "本週都寫了")}${tile(`data-a="overdue" aria-pressed="${S.alert === "overdue"}"`, "Overdue", n.overdue, "tc2", "逾期的任務與專案")}${tile(`data-a="waiting" aria-pressed="${S.alert === "waiting"}"`, "Waiting", n.waiting, "tc3", "等待回覆／追蹤")}${tile('data-v="weekly"', "This week", weekLogs(m), "tc4", "本週工作紀錄")}</div>
-    <div class="plan-cols"><section class="pl-sug"><h3>Suggestions<span class="n">${sug.length || ""}</span><span class="sp"></span>${sug.length > 7 ? `<button type="button" class="btn link" data-sugall>${all ? "Collapse" : "Show all"}</button>` : ""}</h3>${sug.length ? `<ul class="sgl">${shown.map(sg).join("")}</ul>` : `<p class="pl-empty">沒有急事，很好。</p>`}</section>
+    <div class="plan-cols"><section class="pl-sug"><h3>Suggestions<span class="n">${sug.length || ""}</span><span class="sp"></span>${sug.length > 7 ? `<button type="button" class="btn link" data-sugall>${all ? "Collapse" : "Show all"}</button>` : ""}</h3>${sug.length ? SUGG.map(g => { const xs = shown.filter(x => (x.o === 3 || x.o === 4 ? "f" : x.o === 6 ? "s" : "t") === g[0]); return xs.length ? `<div class="sgg"><h4 class="sgh">${g[1]}<span class="n">${xs.length}</span></h4><ul class="sgl">${xs.map(sg).join("")}</ul></div>` : ""; }).join("") : `<p class="pl-empty">沒有急事，很好。</p>`}</section>
       <section class="pl-wk${hot && miss.length ? " hot" : ""}"><h3>Weekly ${esc(cw)}<span class="n${hot && miss.length ? " warn" : " soft"}">${miss.length ? "待寫 " + miss.length : "✓"}</span><span class="sp"></span><button type="button" class="btn link" data-v="weekly">Open</button></h3>
         <div class="wkb-bar" role="img" aria-label="已寫 ${N.done}、待寫 ${N.todo}、等待中 ${N.wait}、略過 ${N.skip}">${seg("done", N.done)}${seg("todo", N.todo)}${seg("wait", N.wait + N.skip)}</div>
         <div class="wkb-lg"><span><i class="done"></i>已寫 ${N.done}</span><span><i class="todo"></i>待寫 ${N.todo}</span><span><i class="wait"></i>等待／略過 ${N.wait + N.skip}</span></div>

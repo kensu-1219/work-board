@@ -1030,3 +1030,13 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 /* v72 */
 .ti .h .tst{flex:none;align-self:center}
 @media (max-width:560px){.ti .h .tst+.n{flex:1 1 8em;min-width:8em}}
+
+/* v73 Suggestions 分組、長文字完整顯示 */
+.sgg+.sgg{margin-top:12px}
+.sgh{display:flex;align-items:center;gap:6px;margin:0 0 2px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sgh .n{font-weight:600;letter-spacing:0}
+.sg{padding:10px 2px;row-gap:3px;align-items:start}
+.sg .kd{margin-top:1px}
+.sg-tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
+.sg-pj{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.sg-add{align-self:center}
