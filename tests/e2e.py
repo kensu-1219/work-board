@@ -174,6 +174,10 @@ async def main():
         check(await pg.locator('.pl-sug .sg').count() == await pg.locator('.pl-sug .sgg .sgl .sg').count() and (sgh >= 1 or await pg.locator('.pl-sug .sg').count() == 0), "Suggestions 的項目都在分組內（此畫面可能沒有項目）")
         check(await pg.locator('.pl-sug > .sgl').count() == 0, "Suggestions 沒有未分組的清單")
 
+        print("2d. 格子右上角箭頭是圖示（SVG）")
+        tla = await pg.evaluate("()=>[...document.querySelectorAll('.tile .tl-ar')].map(a=>!!a.querySelector('svg')&&a.textContent.trim()==='')")
+        check(len(tla) == 4 and all(tla), "四個格子的右上角箭頭都是 SVG 圖示，不是文字符號")
+
         print("3. 狀態下拉（含 null 略過儲存格）")
         sel = pg.locator('select[data-set="t:T001:status"]')
         await sel.select_option("完成"); await pg.wait_for_timeout(1200)

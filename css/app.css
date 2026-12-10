@@ -1040,3 +1040,7 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .sg-tx{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.45}
 .sg-pj{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .sg-add{align-self:center}
+
+/* v75 格子右上角箭頭：用 SVG，不靠字型（手機上「↗」字元會變成簡陋的符號） */
+.tl-ar{font-size:0;line-height:0}
+.tl-ar svg{width:16px;height:16px;display:block}

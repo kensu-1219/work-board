@@ -425,7 +425,7 @@ function renderPlan(m, n) {
   const el = $("#today"); el.className = "plan"; el.hidden = false;
   const sug = planSuggest(m), all = S.sugAll, shown = all ? sug : sug.slice(0, 7);
   const W = wkRows(m), N = wkSum(W), miss = W.filter(r => r.cat === "todo"), quiet = W.filter(r => r.cat === "wait" || r.cat === "skip"), hot = wkUrgent();
-  const tile = (attr, lab, v, cls, sub) => `<button type="button" class="tile ${cls}" ${attr}><span class="tl-k">${lab}</span><span class="tl-v">${v}</span><span class="tl-s">${sub}</span><span class="tl-ar" aria-hidden="true">↗</span></button>`;
+  const tile = (attr, lab, v, cls, sub) => `<button type="button" class="tile ${cls}" ${attr}><span class="tl-k">${lab}</span><span class="tl-v">${v}</span><span class="tl-s">${sub}</span><span class="tl-ar" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M6.5 13.5l7-7M7.5 6.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
   const qp = qaParse(S.drafts["qa:text"] || "", m);
   const sg = x => x.link !== undefined
     ? `<li class="sg"><span class="kd ${x.c}">${esc(x.k)}</span>${x.ev ? `<button type="button" class="sg-tx" data-evedit="${esc(x.ev)}">${esc(x.tx)}</button>` : `<a class="sg-tx" ${x.link ? `href="${esc(x.link)}" target="_blank" rel="noopener"` : ""}>${esc(x.tx)}</a>`}<span class="sg-pj">Google 日曆</span><span></span></li>`
