@@ -150,14 +150,19 @@ async def main():
 
         print("2. 寫入：改任務名稱")
         await pg.click('[data-open="P002"]'); await pg.wait_for_timeout(300)
-        if not await pg.query_selector('[data-tmenu="T001"]'):
+        if not await pg.query_selector('.ti [data-thead=\"T001\"]'):
             await pg.click('[data-topen="T001"]'); await pg.wait_for_timeout(300)
-        await pg.click('[data-tmenu="T001"]'); await pg.click('.tn-e[data-edit="t:T001:content"]')
+        await pg.click('.tn-e[data-edit="t:T001:content"]')
         await pg.fill('textarea[data-k="t:T001:content"]', "新名稱：對位校正")
         await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1200)
         puts = [l for l in fake.log if l["m"] == "PUT"]
         check(any("valueInputOption=USER_ENTERED" in l["u"] and l["b"]["values"] == [["新名稱：對位校正"]] for l in puts), "PUT 寫入任務名稱（USER_ENTERED）")
         check(fake.data["任務細項"][1][3] == "新名稱：對位校正", "假試算表 任務細項!D2 已更新")
+
+        print("2a. 任務標題列：Edit／＋ Log／Delete 各自一顆圖示")
+        acts = await pg.evaluate("""()=>[...document.querySelectorAll('.ti [data-thead="T001"] .tacts > button')].map(b=>[b.className,b.querySelectorAll('svg').length,(b.textContent||'').trim(),b.getAttribute('aria-label')])""")
+        check([a[0].split(' ')[1] for a in acts] == ["tn-e", "hlog", "tdel"] and all(a[1] == 1 and a[2] == "" and a[3] for a in acts), "三顆獨立圖示按鈕（各有 SVG、無文字、有 aria-label）")
+        check(await pg.locator('.tmore, .tmenu').count() == 0, "沒有「⋯」選單")
 
         print("2b. 任務收合：點標題列空白處、底部 Collapse")
         t_open = lambda: pg.locator('select[data-set="t:T001:status"]').count()
