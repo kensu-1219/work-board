@@ -1045,29 +1045,16 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .tl-ar{font-size:0;line-height:0}
 .tl-ar svg{width:16px;height:16px;display:block}
 
-/* v76 任務標題列：Edit／＋ Log／Delete 收成一顆「⋯」選單 */
-.ti .h .tmw{position:relative;flex:none;align-self:center;order:8}
-.tmore{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
-.tmore svg{width:18px;height:18px;display:block}
-.tmore:hover,.tmore.on{color:var(--fg);background:color-mix(in srgb,var(--pc,var(--hdr)) 14%,var(--surface));border-color:color-mix(in srgb,var(--pc,var(--hdr)) 30%,var(--line))}
-.tmore:focus-visible,.tmi:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.tmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:160px;display:flex;flex-direction:column;padding:5px;border:1px solid var(--line-2,var(--line));border-radius:12px;background:var(--surface);box-shadow:0 10px 28px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.08)}
-.tmenu::before{content:"";position:absolute;right:10px;top:-5px;width:8px;height:8px;background:var(--surface);border-left:1px solid var(--line-2,var(--line));border-top:1px solid var(--line-2,var(--line));transform:rotate(45deg)}
-.tmi{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--fg);font:inherit;font-size:13px;font-weight:600;text-align:left;white-space:nowrap;cursor:pointer;margin:0}
-.tmi svg{width:17px;height:17px;flex:none;color:var(--muted)}
-.tmi:hover{background:var(--sunken)}.tmi:hover svg{color:var(--fg)}
-.tmi.tdel{font-size:13px!important;padding:0 10px;min-height:36px;color:var(--stuck)}
-.tmi.tdel svg{color:var(--stuck)}
-.tmi.tdel:hover{background:var(--stuck-bg)}
-.tmi.tdel.on{color:#fff!important;background:var(--stuck)!important}.tmi.tdel.on svg{color:#fff}
-.tmenu .tmi+.tmi{margin-top:1px}
+/* v77 任務標題列：Edit／＋ Log／Delete 各自一顆圖示按鈕（取代 v76 的「⋯」選單） */
+.ti .h .tacts{display:inline-flex;align-items:center;gap:2px;flex:none;align-self:center;order:8}
+.ti .h .tib{display:inline-grid;grid-auto-flow:column;place-items:center;gap:6px;flex:none;align-self:center;width:28px;height:28px;min-height:0;padding:0;margin:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tib svg{width:17px;height:17px;display:block;flex:none}
+.ti .h .tib:hover{color:var(--fg);background:color-mix(in srgb,var(--pc,var(--hdr)) 14%,var(--surface));border-color:color-mix(in srgb,var(--pc,var(--hdr)) 30%,var(--line))}
+.ti .h .tib.hlog{color:var(--accent)}.ti .h .tib.hlog:hover{background:var(--accent-bg);color:var(--accent)}
+.ti .h .tib.tdel{color:var(--stuck)}.ti .h .tib.tdel:hover{background:var(--stuck-bg);border-color:var(--stuck);color:var(--stuck)}
+.ti .h .tib.tdel.on{width:auto;padding:0 10px 0 8px;color:#fff;background:var(--stuck);border-color:var(--stuck)}
+.tib:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* 手機：觸控目標放大到 34px */
+@media (max-width:560px){.ti .h .tib{width:34px;height:34px}.ti .h .tib.tdel.on{width:auto}.tib svg{width:19px;height:19px}}
 .ti{overflow:visible}.ti .h{border-radius:9px 9px 0 0}
 .ti .tfoot{border-radius:0 0 9px 9px}
-/* 手機：選單改成貼底的面板，不受標題列換行位置影響 */
-@media (max-width:560px){.tmenu{position:fixed;left:12px;right:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:0;padding:6px;border-radius:16px;box-shadow:0 -2px 0 rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.28)}.tmenu::before{display:none}.tmi{min-height:46px;font-size:15px;gap:12px}.tmi svg{width:20px;height:20px}}
-.ti .h .tmenu .tmi{align-self:stretch;flex:none;min-height:36px;padding:0 10px;margin:0;border:0;border-radius:8px;background:transparent;color:var(--fg);font-size:13px;font-weight:600}
-.ti .h .tmenu .tmi:hover{background:var(--sunken)}
-.ti .h .tmenu .tmi.tdel{color:var(--stuck)}.ti .h .tmenu .tmi.tdel:hover{background:var(--stuck-bg)}
-.ti .h .tmenu .tmi.tdel.on{color:#fff;background:var(--stuck)}
-@media (max-width:560px){.ti .h .tmenu .tmi{min-height:46px;font-size:15px}}
-.ti.mo{opacity:1;position:relative;z-index:31}

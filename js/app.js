@@ -18,7 +18,7 @@ const SH = { p: "專案總表", t: "任務細項", l: "工作紀錄", c: "溝通
 const RANGES = { p: "'專案總表'!A1:T300", t: "'任務細項'!A1:R600", l: "'工作紀錄'!A1:H2000", c: "'溝通紀錄'!A1:M1000", q: "'輔助'!O1:R200" };
 const ST_P = ["待開始", "進行中", "卡住", "暫停", "完成", "取消"], ST_T = ST_P, KB_COLS = ["待開始", "進行中", "卡住", "暫停", "完成"];
 const SOON = 7, LONG_WAIT = 3;
-const S = { tMenu: null, raw: {}, err: {}, stamp: {}, view: "proj", filter: "active", alert: null, open: new Set(), feedAll: new Set(), taskFeed: new Set(), noteOpen: new Set(), forms: {}, drafts: {}, kbProj: "", tProj: "", tSort: ["due", 1], tShowDone: false, pending: false };
+const S = { raw: {}, err: {}, stamp: {}, view: "proj", filter: "active", alert: null, open: new Set(), feedAll: new Set(), taskFeed: new Set(), noteOpen: new Set(), forms: {}, drafts: {}, kbProj: "", tProj: "", tSort: ["due", 1], tShowDone: false, pending: false };
 function loadPrefs() { S.open = new Set(); S.tOpen = new Set(); try { const o = JSON.parse(localStorage.getItem(PKEY) || "{}"); if (o.view) S.view = o.view; if (o.filter) S.filter = o.filter; (o.open || []).forEach(x => S.open.add(x)); (o.tOpen || []).forEach(x => S.tOpen.add(x)); } catch (e) {} }
 loadPrefs();
 const persist = () => { try { localStorage.setItem(PKEY, JSON.stringify({ view: S.view, filter: S.filter, open: [...S.open], tOpen: [...S.tOpen] })); } catch (e) {} };
@@ -293,15 +293,14 @@ function taskLog(t, p, m) {
 }
 function tdelBtn(t, p) { const on = S.confirmTDel === t.id, n = p ? p.feed.filter(x => x.target === t.id).length : 0; return `<button type="button" class="btn link tdel${on ? " on" : ""}" data-tdel="${esc(t.id)}" title="清空這列任務；若只是不做了，建議把狀態改成「取消」">${on ? (n ? `Delete with ${n} log(s)?` : "Confirm delete") : "Delete"}</button>`; }
 const MICO = {
-  more: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.6" fill="currentColor"/><circle cx="10" cy="10" r="1.6" fill="currentColor"/><circle cx="15.5" cy="10" r="1.6" fill="currentColor"/></svg>',
   edit: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3l8.2-8.2a1.8 1.8 0 0 0 0-2.6l-.4-.4a1.8 1.8 0 0 0-2.6 0L4 13v3zM11.2 5.8l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   log: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   del: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.4h4V6M6 6l.6 9.2a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9L14 6M8.5 9v4M11.5 9v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-function taskMenu(t, p, tnk, tnEd) {
-  const open = S.tMenu === t.id, on = S.confirmTDel === t.id, n = p ? p.feed.filter(x => x.target === t.id).length : 0;
-  const items = open ? `<div class="tmenu" role="menu">${tnEd ? "" : `<button type="button" role="menuitem" class="tmi tn-e" data-edit="${esc(tnk)}">${MICO.edit}<span>Edit name</span></button>`}${("new:tl:" + t.id) in S.forms ? "" : `<button type="button" role="menuitem" class="tmi hlog" data-logfor="${esc(t.id)}">${MICO.log}<span>Add log</span></button>`}<button type="button" role="menuitem" class="tmi tdel${on ? " on" : ""}" data-tdel="${esc(t.id)}" title="清空這列任務；若只是不做了，建議把狀態改成「取消」">${MICO.del}<span>${on ? (n ? `Delete with ${n} log(s)?` : "Confirm delete") : "Delete"}</span></button></div>` : "";
-  return `<span class="tmw"><button type="button" class="tmore${open ? " on" : ""}" data-tmenu="${esc(t.id)}" aria-haspopup="menu" aria-expanded="${open}" aria-label="任務選項" title="Edit／Add log／Delete">${MICO.more}</button>${items}</span>`;
+function taskActs(t, p, tnk, tnEd) {
+  const on = S.confirmTDel === t.id, n = p ? p.feed.filter(x => x.target === t.id).length : 0;
+  const lab = on ? (n ? `Delete with ${n} log(s)?` : "Confirm delete") : "Delete";
+  return `<span class="tacts">${tnEd ? "" : `<button type="button" class="tib tn-e" data-edit="${esc(tnk)}" aria-label="Edit name" title="Edit name">${MICO.edit}</button>`}${("new:tl:" + t.id) in S.forms ? "" : `<button type="button" class="tib hlog" data-logfor="${esc(t.id)}" aria-label="Add log" title="Add log">${MICO.log}</button>`}<button type="button" class="tib tdel${on ? " on" : ""}" data-tdel="${esc(t.id)}" aria-label="${lab}" title="${on ? lab : "清空這列任務；若只是不做了，建議把狀態改成「取消」"}">${MICO.del}${on ? `<span class="tib-t">${lab}</span>` : ""}</button></span>`;
 }
 function taskItem(t, p, m) {
   if (!S.tOpen.has(t.id) && !Object.keys(S.forms).some(k => k.includes(t.id))) {
@@ -313,8 +312,8 @@ function taskItem(t, p, m) {
   }
   const d = dueTxt(t.due, t.status), nk = "t:" + t.id + ":note", nOpen = S.noteOpen.has(t.id); const tnk = "t:" + t.id + ":content", tnEd = tnk in S.forms;
   const note = (nk in S.forms) ? textEditor(nk, t.note, "備註") : (t.note ? `<div class="nt">${esc(t.note)}</div><button type="button" class="btn link" data-edit="${esc(nk)}" style="font-size:12px;align-self:flex-start">Edit note</button>` : "");
-  return `<div class="ti${OPEN(t.status) ? "" : " dim"}${S.tMenu === t.id ? " mo" : ""}" style="--c:${SCOL[t.status] || "var(--todo)"}">
-    <div class="h" data-thead="${esc(t.id)}" title="點一下空白處收合任務"><span class="tst">${esc(t.status || "未設")}</span><span class="n">${esc(t.content)}</span><span class="id">${esc(t.id)}${t.cat ? " · " + esc(t.cat) : ""}${t.collab ? " · " + esc(t.collab) : ""}</span>${taskMenu(t, p, tnk, tnEd)}<button type="button" class="tcol" data-topen="${esc(t.id)}" aria-expanded="true" aria-label="收合任務"><svg class="tchv" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  return `<div class="ti${OPEN(t.status) ? "" : " dim"}" style="--c:${SCOL[t.status] || "var(--todo)"}">
+    <div class="h" data-thead="${esc(t.id)}" title="點一下空白處收合任務"><span class="tst">${esc(t.status || "未設")}</span><span class="n">${esc(t.content)}</span><span class="id">${esc(t.id)}${t.cat ? " · " + esc(t.cat) : ""}${t.collab ? " · " + esc(t.collab) : ""}</span>${taskActs(t, p, tnk, tnEd)}<button type="button" class="tcol" data-topen="${esc(t.id)}" aria-expanded="true" aria-label="收合任務"><svg class="tchv" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     ${tnEd ? `<div class="tn-ed"><span class="tn-lb">任務名稱</span>${textEditor(tnk, t.content, "任務名稱", "txt")}</div>` : ""}
     <div class="ctl">
       <label>狀態<select class="f" data-set="t:${esc(t.id)}:status">${opts(ST_T, t.status, t.status ? "" : "未設")}</select></label>
@@ -1374,7 +1373,6 @@ async function appendRow(sheetKey, startCol, endCol, values, checkCols) {
 /* ---------- 事件 ---------- */
 document.addEventListener("click", async e => {
   const t = e.target;
-  if (S.tMenu && !t.closest(".tmw")) { S.tMenu = null; const mn = document.querySelector(".tmenu"); if (mn) { const w = mn.closest(".tmw"); mn.remove(); const b = w && w.querySelector(".tmore"); if (b) { b.classList.remove("on"); b.setAttribute("aria-expanded", "false"); } } }
   if (t.id === "dpScrim" || t.closest("[data-dpclose]")) { DP.open = false; drawDP(); return; }
   const dpn = t.closest("[data-dpnav]"); if (dpn) { DP.m = new Date(DP.m.getFullYear(), DP.m.getMonth() + +dpn.dataset.dpnav, 1); drawDP(); return; }
   const dpd = t.closest("[data-dpday]"); if (dpd) { pickDP(dpd.dataset.dpday); return; }
@@ -1409,7 +1407,7 @@ document.addEventListener("click", async e => {
     const gd = t.closest("[data-gdel]"); if (gd) { S.calGuests.splice(+gd.dataset.gdel, 1); drawCal(); const gi = $("#calGuest"); gi && gi.focus(); return; }
     if (t.closest("[data-gadd]")) { addGuest(); return; }
   }
-  const thd = t.closest("[data-thead]"); if (thd && !t.closest("button,a,select,input,textarea,label,[data-edit],[data-dp],.tmw") && !String(getSelection() || "")) { const id = thd.dataset.thead; S.tOpen.delete(id); Object.keys(S.forms).forEach(k => { if (k.includes(id)) delete S.forms[k]; }); persist(); render(true); const el = document.querySelector(`.ti [data-topen="${CSS.escape(id)}"]`); if (el && el.getBoundingClientRect().top < 70) toTop(el.closest(".ti")); return; }
+  const thd = t.closest("[data-thead]"); if (thd && !t.closest("button,a,select,input,textarea,label,[data-edit],[data-dp]") && !String(getSelection() || "")) { const id = thd.dataset.thead; S.tOpen.delete(id); Object.keys(S.forms).forEach(k => { if (k.includes(id)) delete S.forms[k]; }); persist(); render(true); const el = document.querySelector(`.ti [data-topen="${CSS.escape(id)}"]`); if (el && el.getBoundingClientRect().top < 70) toTop(el.closest(".ti")); return; }
   const to = t.closest("[data-topen]"); if (to) { const id = to.dataset.topen, opening = !S.tOpen.has(id); if (opening) S.tOpen.add(id); else { S.tOpen.delete(id); Object.keys(S.forms).forEach(k => { if (k.includes(id)) delete S.forms[k]; }); } persist(); render(true); const el = document.querySelector(`.ti [data-topen="${CSS.escape(id)}"]`); if (opening) reveal(el && el.closest(".ti")); else if (el) { const r = el.getBoundingClientRect(); if (r.top < 70) toTop(el.closest(".ti")); } return; }
   if (t.closest("[data-collapseall]")) { S.open.clear(); persist(); render(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
   const xw = t.closest("#expWeekly"); if (xw) { exportWeekly(xw); return; }
@@ -1420,13 +1418,11 @@ document.addEventListener("click", async e => {
   const qck = t.closest("[data-qtck]"); if (qck && S.m) { const tk = S.m.tById[qck.dataset.qtck]; if (!tk) return; const li = qck.closest(".qt-i"); if (tk.status === "完成") { saveField("t:" + tk.id + ":status", "待開始"); return; } if (li) li.classList.add("closing"); setTimeout(() => saveField("t:" + tk.id + ":status", "完成"), 380); return; }
   const qed = t.closest("[data-qtedt]"); if (qed) { S.forms["qte:" + qed.dataset.qtedt] = 1; render(true); const inp = document.querySelector(`[data-qtedit="${CSS.escape(qed.dataset.qtedt)}"]`); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } return; }
   if (t.closest("[data-qtsetup]") && MCP) { const label = ["Quick to-do", "零碎小事（看板 Quick to-do 使用，請勿刪除）", "雜事", "Inbox", null, null, null, "中", "進行中", TODAY, null]; bg(KP, async () => { const fresh = await get("'專案總表'!A2:B300"); let maxN = 0, last = 1; fresh.forEach((r, i) => { const mm = /^P(\d+)$/.exec(r[0] || ""); if (mm) maxN = Math.max(maxN, +mm[1]); if ((r[0] || "") !== "" || (r[1] || "") !== "") last = i + 2; }); await put(`'專案總表'!A${last + 1}:L${last + 1}`, [["P" + String(maxN + 1).padStart(3, "0"), ...label]]); }, "Quick to-do 已建立"); return; }
-  const tmb = t.closest("[data-tmenu]"); if (tmb) { const id = tmb.dataset.tmenu; S.tMenu = S.tMenu === id ? null : id; render(true); return; }
-  if (S.tMenu && t.closest(".tmenu") && !t.closest("[data-tdel]")) S.tMenu = null;
   const td = t.closest("[data-tdel]");
   if (td && MCP && S.m) {
     const id = td.dataset.tdel, tk = S.m.tById[id]; if (!tk) return;
     if (S.confirmTDel !== id) { S.confirmTDel = id; render(true); clearTimeout(S.tdelT); S.tdelT = setTimeout(() => { if (S.confirmTDel === id) { S.confirmTDel = null; render(); } }, 6000); return; }
-    S.confirmTDel = null; S.tMenu = null; const row = tk.row, ro = remOf(tk); localSet("t", row, 0, ""); localSet("t", row, 1, ""); render(true);
+    S.confirmTDel = null; const row = tk.row, ro = remOf(tk); localSet("t", row, 0, ""); localSet("t", row, 1, ""); render(true);
     bg(KT, async () => { await verifyId("t", row, id); const live = await remLive(row); if (live && live.id) await remDel(live.id); await put(`'任務細項'!B${row}:Q${row}`, [["", null, "", "", "", "", "", "", "", "", "", "", null, "", null, ""]]); if (ro || live) await remRefresh(); }, "已刪除任務 " + id);
     return;
   }
@@ -1702,7 +1698,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("keydown", e => { const k = e.target.dataset && e.target.dataset.k; if (!k || e.target.tagName !== "TEXTAREA" || !/^(p:[^:]+:name|t:[^:]+:content)$/.test(k)) return; if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); const b = document.querySelector(`[data-save="${CSS.escape(k)}"]`); if (b) b.click(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); const b = document.querySelector(`[data-cancel="${CSS.escape(k)}"]`); if (b) b.click(); } }, true);
 document.addEventListener("keydown", e => { const k = e.target.dataset && e.target.dataset.k; if (e.key === "Enter" && !e.isComposing && k && k.startsWith("wk:add:")) { e.preventDefault(); wkAdd(k.slice(7)); } });
 document.addEventListener("keydown", e => { const k = e.target.dataset && e.target.dataset.k; const m = k && /^new:t:(.+):content$/.exec(k); if (e.key === "Enter" && !e.isComposing && m) { e.preventDefault(); const b = document.querySelector(`[data-addtask="${CSS.escape(m[1])}"]`); b && b.click(); } });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && S.tMenu) { S.tMenu = null; render(true); return; } if (e.key === "Escape" && S.remPop) { S.remPop = null; drawRemPop(); return; } if (e.key === "Enter" && S.remPop && e.target.closest && e.target.closest("#rempop") && e.target.tagName !== "BUTTON") { e.preventDefault(); remPopOk(); return; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && S.remPop) { S.remPop = null; drawRemPop(); return; } if (e.key === "Enter" && S.remPop && e.target.closest && e.target.closest("#rempop") && e.target.tagName !== "BUTTON") { e.preventDefault(); remPopOk(); return; } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && DP.open) { DP.open = false; drawDP(); return; } if (e.key === "Escape" && S.calFor) { S.calFor = null; S.calEdit = null; S.calBusy = false; drawCal(); } });
 document.addEventListener("keydown", e => {
   if (e.target.id === "qtIn" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); qtAdd(); return; }
