@@ -150,9 +150,9 @@ async def main():
 
         print("2. 寫入：改任務名稱")
         await pg.click('[data-open="P002"]'); await pg.wait_for_timeout(300)
-        if not await pg.query_selector('.tn-e[data-edit="t:T001:content"]'):
+        if not await pg.query_selector('[data-tmenu="T001"]'):
             await pg.click('[data-topen="T001"]'); await pg.wait_for_timeout(300)
-        await pg.click('.tn-e[data-edit="t:T001:content"]')
+        await pg.click('[data-tmenu="T001"]'); await pg.click('.tn-e[data-edit="t:T001:content"]')
         await pg.fill('textarea[data-k="t:T001:content"]', "新名稱：對位校正")
         await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1200)
         puts = [l for l in fake.log if l["m"] == "PUT"]
