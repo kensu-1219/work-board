@@ -780,7 +780,7 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .tl-v small{font-size:16px;font-weight:700;color:var(--muted);margin-left:2px}
 .tl-s{font-size:11.5px;color:var(--muted)}
 .tl-ar{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:13px;color:var(--fg-2)}
-.plan-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.plan-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 .pl-today,.pl-sug{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px}
 .plan h3{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
 .plan h3 .n{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
@@ -809,7 +809,7 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .sg-tx:hover{color:var(--accent)}
 .sg-pj{grid-area:pj;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg-add{grid-area:add}
-.pl-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pl-left{display:contents}
 .pl-today .pl{margin:0}
 .pl-empty{margin:4px 0;font-size:13px;color:var(--faint)}
 .evbtn{width:100%;justify-content:center;margin:2px 0 10px;border-style:dashed}
@@ -835,7 +835,8 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .cmd-lb{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmd-sb{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
 .cmd-none{padding:14px;color:var(--faint);font-size:13px;cursor:default!important}
-@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.plan-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.hello{font-size:23px}.tile{min-height:92px;padding:12px 14px}.tl-v{font-size:27px}.cmd-sb{display:none}.cmdk{top:8vh}}
 
 /* ===== v51 · Style B (personal): NieR-inspired — sepia paper, thin rules, inverted selection ===== */
@@ -1068,3 +1069,4 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .td-in::placeholder{color:var(--faint)}
 .td-add .qt-go{width:32px;height:32px;margin:0;border-radius:9px}
 .td-add .qt-go svg{width:16px;height:16px}
+/* ---- v80：桌機三個區塊並排（Today｜Needs attention｜Weekly），≤1000px 直排 ---- */
