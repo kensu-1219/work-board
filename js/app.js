@@ -139,7 +139,7 @@ const rows = k => (S.raw[k] && Array.isArray(S.raw[k].values)) ? S.raw[k].values
 
 function model() {
   const P = rows("p").map((r, i) => ({ row: i + 2, id: r[0] || "", name: r[1] || "", goal: r[2] || "", topic: r[3] || "", type: r[4] || "", machine: r[5] || "", client: r[6] || "", collab: r[7] || "", prio: r[8] || "", status: r[9] || "", start: pDate(r[10]), due: pDate(r[11]), done: pDate(r[12]), prog: pPct(r[14]), next: r[16] || "", notes: r[17] || "", folder: r[18] || "", wkSkip: r[19] || "" })).filter(p => p.id);
-  const pName = {}; P.forEach(p => { pName[p.id] = p.name; p.inbox = PERSONAL && p.type === "Inbox"; });
+  const pName = {}; P.forEach(p => { pName[p.id] = p.name; p.inbox = p.type === "Inbox"; });
   const T = rows("t").map((r, i) => ({ row: i + 2, id: r[0] || "", pid: id4(r[1]), content: r[3] || "", cat: r[4] || "", collab: r[5] || "", status: r[6] || "", progRaw: pPct(r[7]), start: pDate(r[8]), due: pDate(r[9]), done: pDate(r[10]), note: r[12] || "", prog: pPct(r[13]), rep: r[14] || "", plan: pDate(r[15]), rem: r[16] || "", wkInc: (r[11] || "") !== "否", wkSkip: r[17] || "" })).filter(t => t.id && t.pid);
   const tById = {}; T.forEach(t => tById[t.id] = t);
   const L = rows("l").map((r, i) => ({ row: i + 2, src: "工作", date: pDate(r[0]), target: id4(r[1]), text: r[2] || "", pid: r[5] || "", ts: pTs(r[6]), wk: (r[7] || "") !== "否" }));
@@ -178,7 +178,7 @@ function render(force) {
   document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.view)));
   if (!["p", "t", "l", "c"].some(k => S.raw[k])) return;
   const m = model(); S.m = m;
-  const live = m.P.filter(p => OPEN(p.status));
+  const live = m.P.filter(p => OPEN(p.status) && (PERSONAL || !p.inbox));
   const n = { stuck: live.reduce((a, p) => a + p.stuck, 0), overdue: live.reduce((a, p) => a + p.late, 0), soon: live.reduce((a, p) => a + p.soon, 0), waiting: live.reduce((a, p) => a + p.wait, 0), check: m.issues.length };
   $("#stats").innerHTML = STATS.map(([k, l, c]) => `<button type="button" class="stat${n[k] ? "" : " zero"}" style="--c:var(${c})" data-a="${k}" aria-pressed="${S.alert === k}"><span class="k"><i></i>${esc(l)}</span><span class="v">${n[k]}</span></button>`).join("");
   const sy = window.scrollY;
@@ -429,6 +429,20 @@ function planSuggest(m) {
   (S.cal || []).filter(e => iso(e.d) === TODAY).forEach(e => it.push({ o: 6, k: "今天行程", c: "p", tx: e.text, link: e.link, ev: e.ev }));
   return it.sort((a, b) => a.o - b.o);
 }
+const tInbox = (m, t) => { const p = m.P.find(x => x.id === t.pid); return !!(p && p.inbox); };
+function tdAddHTML(m) {
+  if (!m.P.some(p => p.inbox)) return `<p class="pl-empty">要直接輸入今天的待辦，需要一個放零碎事項的清單。</p><button type="button" class="btn sm dark" data-qtsetup style="margin-bottom:8px">Set up Today list</button>`;
+  return `<div class="td-add"><input class="td-in" id="tdIn" data-k="td:text" value="${esc(S.drafts["td:text"] || "")}" placeholder="今天要做什麼？按 Enter 加入（可加 #專案、明天、週五）" autocomplete="off" enterkeyhint="done" aria-label="新增今天的待辦"><button type="button" class="qt-go" data-tdadd aria-label="加入 Today" title="加入 Today">${ICO.up}</button></div>`;
+}
+function tdAdd() {
+  const m = S.m, text = (S.drafts["td:text"] || "").trim(), ib = m && m.P.find(p => p.inbox);
+  if (!ib || !MCP) return; if (!text) { $("#tdIn") && $("#tdIn").focus(); return; }
+  const q = qaParse(text, m), hit = /[#＃]\S/.test(text) && q.pid && m.P.find(x => x.id === q.pid && !x.inbox), pr = hit || ib, tg = /[#＃]\S+/.exec(text), content = ((q.content + (!hit && tg ? " " + tg[0] : "")).trim()) || text, due = q.due ? iso(q.due) : "";
+  const vals = [pr.label, null, content, null, null, "待開始", "0%", TODAY, due || null];
+  localAppend("t", [1, 3], row => ["T" + String(row - 1).padStart(3, "0"), pr.label, pr.name, content, "", "", "待開始", "0%", TODAY, due, "", "", "", 0, "", TODAY]);
+  delete S.drafts["td:text"]; render(true); const ti = $("#tdIn"); if (ti) ti.focus();
+  bg(KT, async () => { const row = await appendRow("t", "B", "J", vals, [1, 3]); await put(`'任務細項'!P${row}`, [[TODAY]]); }, "已加入 Today：" + content);
+}
 function weekLogs(m) { const mon = addD(today, -((today.getDay() + 6) % 7)); let n = 0; m.P.forEach(p => p.feed.forEach(x => { if (x.src === "工作" && x.date && x.date >= mon) n++; })); return n; }
 function renderPlan(m, n) {
   const el = $("#today"); el.className = "plan"; el.hidden = false;
@@ -436,7 +450,7 @@ function renderPlan(m, n) {
   const W = wkRows(m), N = wkSum(W), miss = W.filter(r => r.cat === "todo"), quiet = W.filter(r => r.cat === "wait" || r.cat === "skip"), hot = wkUrgent();
   const tile = (attr, lab, v, cls, sub) => `<button type="button" class="tile ${cls}" ${attr}><span class="tl-k">${lab}</span><span class="tl-v">${v}</span><span class="tl-s">${sub}</span><span class="tl-ar" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M6.5 13.5l7-7M7.5 6.5h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
   const tdl = planList(m);
-  const todayItem = t => { const dn = t.status === "完成"; return `<li class="pi${dn ? " done" : ""}"><button type="button" class="qt-ck" data-planck="${esc(t.id)}" aria-label="${dn ? "Reopen" : "Done"}" title="${dn ? "Reopen" : "Done"}">${ICO.ck}</button><div class="pi-main"><button type="button" class="pi-tx" data-goto="${esc(t.pid)}" data-gotask="${esc(t.id)}">${esc(t.content)}</button><div class="pi-meta"><span class="sg-pj">${esc(m.pName[t.pid] || "")}</span>${t.due && !dn ? `<span class="kd ${days(t.due) < 0 ? "r" : "t"}">${days(t.due) < 0 ? "逾期 " + -days(t.due) + " 天" : days(t.due) === 0 ? "今天到期" : "期限 " + esc(md(t.due))}</span>` : ""}</div></div><button type="button" class="pi-x" data-unplan="${esc(t.id)}" aria-label="Remove from Today" title="Remove from Today">${ICO.x}</button></li>`; };
+  const todayItem = t => { const dn = t.status === "完成"; return `<li class="pi${dn ? " done" : ""}"><button type="button" class="qt-ck" data-planck="${esc(t.id)}" aria-label="${dn ? "Reopen" : "Done"}" title="${dn ? "Reopen" : "Done"}">${ICO.ck}</button><div class="pi-main"><button type="button" class="pi-tx" data-goto="${esc(t.pid)}" data-gotask="${esc(t.id)}">${esc(t.content)}</button><div class="pi-meta">${tInbox(m, t) ? "" : `<span class="sg-pj">${esc(m.pName[t.pid] || "")}</span>`}${t.due && !dn ? `<span class="kd ${days(t.due) < 0 ? "r" : "t"}">${days(t.due) < 0 ? "逾期 " + -days(t.due) + " 天" : days(t.due) === 0 ? "今天到期" : "期限 " + esc(md(t.due))}</span>` : ""}</div></div><button type="button" class="pi-x" data-unplan="${esc(t.id)}" aria-label="Remove from Today" title="Remove from Today">${ICO.x}</button></li>`; };
   const qp = qaParse(S.drafts["qa:text"] || "", m);
   const sg = x => x.link !== undefined
     ? `<li class="sg"><span class="kd ${x.c}">${esc(x.k)}</span>${x.ev ? `<button type="button" class="sg-tx" data-evedit="${esc(x.ev)}">${esc(x.tx)}</button>` : `<a class="sg-tx" ${x.link ? `href="${esc(x.link)}" target="_blank" rel="noopener"` : ""}>${esc(x.tx)}</a>`}<span class="sg-pj">Google 日曆</span><span></span></li>`
@@ -449,7 +463,7 @@ function renderPlan(m, n) {
     <div class="qa${qp.err && (S.drafts["qa:text"] || "").trim() ? " bad" : ""}"><span class="qa-plus" aria-hidden="true">+</span><input class="qa-in" id="qaIn" data-k="qa:text" value="${esc(S.drafts["qa:text"] || "")}" placeholder="新增任務，例如：週五前回 供應商報價 #P002" autocomplete="off" enterkeyhint="done" aria-label="快速新增任務"><button type="button" class="qt-go" data-qaadd aria-label="加入">${ICO.up}</button></div>
     <div class="qa-prev" id="qaPrev">${qaPrevHTML(qp, S.drafts["qa:text"] || "")}</div>
     <div class="tiles">${tile('data-v="weekly"', "Weekly", `${N.done}<small>/${N.done + N.todo}</small>`, "tc1", N.todo ? "待寫 " + N.todo + " 項" : "本週都寫了")}${tile(`data-a="overdue" aria-pressed="${S.alert === "overdue"}"`, "Overdue", n.overdue, "tc2", "逾期的任務與專案")}${tile(`data-a="waiting" aria-pressed="${S.alert === "waiting"}"`, "Waiting", n.waiting, "tc3", "等待回覆／追蹤")}${tile('data-v="weekly"', "This week", weekLogs(m), "tc4", "本週工作紀錄")}</div>
-    <div class="plan-cols"><div class="pl-left"><section class="pl-today"><h3>Today<span class="n">${tdl.length || ""}</span><span class="sp"></span><button type="button" class="btn link" data-planfocus>+ Add</button></h3>${tdl.length ? `<ul class="pl">${tdl.map(todayItem).join("")}</ul>` : `<p class="pl-empty">今天還沒排任務。可以新增一個任務，或把任務排進來（任務項目的「+ Today」）。</p>`}</section>
+    <div class="plan-cols"><div class="pl-left"><section class="pl-today"><h3>Today<span class="n">${tdl.length || ""}</span><span class="sp"></span><button type="button" class="btn link" data-planfocus>+ Add</button></h3>${tdAddHTML(m)}${tdl.length ? `<ul class="pl">${tdl.map(todayItem).join("")}</ul>` : `<p class="pl-empty">今天還沒排事情。在上面輸入就能加，或把任務排進來（任務項目的「+ Today」）。</p>`}</section>
       <section class="pl-sug"><h3>Needs attention<span class="n">${sug.length || ""}</span><span class="sp"></span>${sug.length > 7 ? `<button type="button" class="btn link" data-sugall>${all ? "Collapse" : "Show all"}</button>` : ""}</h3>${sug.length ? SUGG.map(g => { const xs = shown.filter(x => (x.o === 3 || x.o === 4 ? "f" : x.o === 6 ? "s" : "t") === g[0]); return xs.length ? `<div class="sgg"><h4 class="sgh">${g[1]}<span class="n">${xs.length}</span></h4><ul class="sgl">${xs.map(sg).join("")}</ul></div>` : ""; }).join("") : `<p class="pl-empty">沒有急事，很好。</p>`}</section></div>
       <section class="pl-wk${hot && miss.length ? " hot" : ""}"><h3>Weekly ${esc(cw)}<span class="n${hot && miss.length ? " warn" : " soft"}">${miss.length ? "待寫 " + miss.length : "✓"}</span><span class="sp"></span><button type="button" class="btn link" data-v="weekly">Open</button></h3>
         <div class="wkb-bar" role="img" aria-label="已寫 ${N.done}、待寫 ${N.todo}、等待中 ${N.wait}、略過 ${N.skip}">${seg("done", N.done)}${seg("todo", N.todo)}${seg("wait", N.wait + N.skip)}</div>
@@ -555,6 +569,7 @@ document.addEventListener("keydown", e => {
   if (S.cmd) { if (e.key === "Escape") { S.cmd = null; drawCmd(); return; }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = (S.cmd.list || []).length; if (n) { S.cmd.i = (S.cmd.i + (e.key === "ArrowDown" ? 1 : n - 1)) % n; drawCmd(); } return; }
     if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); runCmd(S.cmd.i); return; } }
+  if (e.target.id === "tdIn" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); tdAdd(); return; }
   if (e.target.id === "qaIn" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); qaAdd(); return; }
   if (S.sd && e.key === "Escape") { S.sd = null; drawShutdown(); }
 });
@@ -572,7 +587,8 @@ document.addEventListener("click", e => {
   if (t.closest("[data-sdsave]")) { saveShutdown(); return; }
   if (t.closest("[data-qaadd]")) { qaAdd(); return; }
   if (t.closest("[data-sugall]")) { S.sugAll = !S.sugAll; render(true); return; }
-  if (t.closest("[data-planfocus]")) { const q = $("#qaIn"); q && q.focus(); return; }
+  if (t.closest("[data-tdadd]")) { tdAdd(); return; }
+  if (t.closest("[data-planfocus]")) { const q = $("#tdIn") || $("#qaIn"); q && q.focus(); return; }
   const pa = t.closest("[data-planadd]"); if (pa) { saveField("t:" + pa.dataset.planadd + ":plan", TODAY); return; }
   const up = t.closest("[data-unplan]"); if (up) { saveField("t:" + up.dataset.unplan + ":plan", ""); return; }
   const pc = t.closest("[data-planck]"); if (pc && S.m) { const tk = S.m.tById[pc.dataset.planck]; if (!tk) return; if (tk.status === "完成") { saveField("t:" + tk.id + ":status", "進行中"); return; } const li = pc.closest(".pi"); li && li.classList.add("closing"); setTimeout(() => saveField("t:" + tk.id + ":status", "完成"), 320); return; }
@@ -661,8 +677,8 @@ function pickDP(v) {
 
 /* ---------- 看板 ---------- */
 function viewKanban(m) {
-  $("#tools").innerHTML = `<label style="display:flex;gap:8px;align-items:center;font-size:13px">專案<select class="f" id="kbProj"><option value="">全部進行中專案</option>${m.P.filter(p => OPEN(p.status)).map(p => `<option value="${esc(p.id)}"${S.kbProj === p.id ? " selected" : ""}>${esc(p.id)} ${esc(p.name)}</option>`).join("")}</select></label><span class="hint">拖曳卡片到別的欄位就會改狀態；也可以用卡片上的選單</span>`;
-  const open = new Set(m.P.filter(p => OPEN(p.status)).map(p => p.id));
+  $("#tools").innerHTML = `<label style="display:flex;gap:8px;align-items:center;font-size:13px">專案<select class="f" id="kbProj"><option value="">全部進行中專案</option>${m.P.filter(p => OPEN(p.status) && (PERSONAL || !p.inbox)).map(p => `<option value="${esc(p.id)}"${S.kbProj === p.id ? " selected" : ""}>${esc(p.id)} ${esc(p.name)}</option>`).join("")}</select></label><span class="hint">拖曳卡片到別的欄位就會改狀態；也可以用卡片上的選單</span>`;
+  const open = new Set(m.P.filter(p => OPEN(p.status) && (PERSONAL || !p.inbox)).map(p => p.id));
   const ts = m.T.filter(t => S.kbProj ? t.pid === S.kbProj : open.has(t.pid)).filter(t => t.status !== "取消" && tMatch(t, m));
   $("#view").innerHTML = `<div class="kb">` + KB_COLS.map(c => {
     const list = ts.filter(t => (t.status || "待開始") === c).sort((a, b) => (a.due ? +a.due : 9e15) - (b.due ? +b.due : 9e15));
@@ -805,13 +821,13 @@ const G = { start: today, px: 30, N: 0 };
 const dIdx = d => Math.round((d - G.start) / DAY);
 function viewGantt(m) {
   const z = S.gZoom || "week";
-  $("#tools").innerHTML = `<label style="display:flex;gap:8px;align-items:center;font-size:13px">專案<select class="f" id="gProj"><option value="">全部進行中專案</option>${m.P.filter(p => OPEN(p.status)).map(p => `<option value="${esc(p.id)}"${S.gProj === p.id ? " selected" : ""}>${esc(p.id)} ${esc(p.name)}</option>`).join("")}</select></label>
+  $("#tools").innerHTML = `<label style="display:flex;gap:8px;align-items:center;font-size:13px">專案<select class="f" id="gProj"><option value="">全部進行中專案</option>${m.P.filter(p => OPEN(p.status) && (PERSONAL || !p.inbox)).map(p => `<option value="${esc(p.id)}"${S.gProj === p.id ? " selected" : ""}>${esc(p.id)} ${esc(p.name)}</option>`).join("")}</select></label>
     <div class="seg" role="group" aria-label="縮放">${[["week", "Week"], ["month", "Month"]].map(([k, l]) => `<button type="button" data-gz="${k}" aria-pressed="${z === k}">${l}</button>`).join("")}</div>
     <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="gDone"${S.gDone ? " checked" : ""}>Show done</label>
     <span class="legend">${["待開始", "進行中", "卡住", "暫停", "完成"].map(s => `<span><i style="--c:${SCOL[s]}"></i>${s}</span>`).join("")}<span>◆ 只有期限</span></span>
     <span class="hint">拖曳時間條移動日期，拖兩端調整長度</span>`;
   const px = z === "week" ? 30 : 8; G.px = px;
-  const projs = m.P.filter(p => (S.gProj ? p.id === S.gProj : OPEN(p.status)) && pMatch(p, m));
+  const projs = m.P.filter(p => (S.gProj ? p.id === S.gProj : OPEN(p.status) && (PERSONAL || !p.inbox)) && pMatch(p, m));
   const groups = [], uns = [], ds = [today];
   projs.forEach(p => {
     [p.start, p.due].forEach(d => d && ds.push(d));

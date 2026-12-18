@@ -780,7 +780,7 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .tl-v small{font-size:16px;font-weight:700;color:var(--muted);margin-left:2px}
 .tl-s{font-size:11.5px;color:var(--muted)}
 .tl-ar{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:13px;color:var(--fg-2)}
-.plan-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:start}
+.plan-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .pl-today,.pl-sug{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px 16px}
 .plan h3{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
 .plan h3 .n{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-bg);border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
@@ -1060,3 +1060,11 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 @media (max-width:560px){.ti .h .tib{width:34px;height:34px}.ti .h .tib.tdel.on{width:auto}.tib svg{width:19px;height:19px}}
 .ti{overflow:visible}.ti .h{border-radius:9px 9px 0 0}
 .ti .tfoot{border-radius:0 0 9px 9px}
+
+/* ---- v79：Today 自己的輸入欄；三個區塊各一列直排 ---- */
+.td-add{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line-2);border-radius:12px;padding:3px 4px 3px 12px;margin:0 0 8px;background:var(--bg)}
+.td-add:focus-within{border-color:var(--accent)}
+.td-in{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--fg);padding:8px 0;outline:none}
+.td-in::placeholder{color:var(--faint)}
+.td-add .qt-go{width:32px;height:32px;margin:0;border-radius:9px}
+.td-add .qt-go svg{width:16px;height:16px}
