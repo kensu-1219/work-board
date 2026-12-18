@@ -809,6 +809,8 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .sg-tx:hover{color:var(--accent)}
 .sg-pj{grid-area:pj;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg-add{grid-area:add}
+.pl-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pl-today .pl{margin:0}
 .pl-empty{margin:4px 0;font-size:13px;color:var(--faint)}
 .evbtn{width:100%;justify-content:center;margin:2px 0 10px;border-style:dashed}
 .calbtn.on{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
