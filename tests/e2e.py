@@ -183,6 +183,11 @@ async def main():
         check((await pg.locator('.pl-today h3').inner_text()).lower().startswith("today"), "首頁有 Today 區塊")
         check((await pg.locator('.pl-sug h3').inner_text()).lower().startswith("needs attention"), "原 Suggestions 區塊改名 Needs attention")
 
+        print("2f. Today、Needs attention、Weekly 各占一列直排；Today 有自己的輸入或建立清單的按鈕")
+        xs = await pg.evaluate("()=>['.pl-today','.pl-sug','.pl-wk'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width)]})")
+        check(xs[0][0] == xs[1][0] == xs[2][0] and xs[0][2] == xs[1][2] == xs[2][2] and xs[0][1] < xs[1][1] < xs[2][1], "三個區塊同一欄、由上到下排列")
+        check(await pg.locator('.pl-today #tdIn, .pl-today [data-qtsetup]').count() == 1, "Today 有自己的輸入欄（或建立清單的按鈕）")
+
         print("2d. 格子右上角箭頭是圖示（SVG）")
         tla = await pg.evaluate("()=>[...document.querySelectorAll('.tile .tl-ar')].map(a=>!!a.querySelector('svg')&&a.textContent.trim()==='')")
         check(len(tla) == 4 and all(tla), "四個格子的右上角箭頭都是 SVG 圖示，不是文字符號")
