@@ -99,7 +99,7 @@ span.qt-tag{cursor:default}
 .tlast{grid-column:2/4;font-size:12px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcol{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:0 2px;line-height:1;align-self:center}
 .tcol:hover{color:var(--fg)}
-@media (max-width:560px){.card.open>.ch{position:static;box-shadow:none}.trow{grid-template-columns:auto minmax(0,1fr) 16px}.tmeta{grid-column:2/3;grid-row:2}.tlast{grid-column:1/4}.tnm{white-space:normal}}
+@media (max-width:560px){.card.open>.ch .ci{display:none}.trow{grid-template-columns:auto minmax(0,1fr) 16px}.tmeta{grid-column:2/3;grid-row:2}.tlast{grid-column:1/4}.tnm{white-space:normal}}
 .spaceseg{display:none!important}
 .setup{max-width:620px;display:flex;flex-direction:column;gap:12px}.setup h2{margin:0;font-size:17px}
 .setup .steps{margin:0;padding-left:20px;line-height:1.8;font-size:13.5px;color:var(--fg-2)}.setup .steps a{color:var(--accent);font-weight:700}
@@ -1070,3 +1070,4 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .td-add .qt-go{width:32px;height:32px;margin:0;border-radius:9px}
 .td-add .qt-go svg{width:16px;height:16px}
 /* ---- v80：桌機三個區塊並排（Today｜Needs attention｜Weekly），≤1000px 直排 ---- */
+/* ---- v81：手機展開專案時，專案名稱列也固定在頂端（只留名稱列，下一步／進度列在手機隱藏），從 Needs attention 跳轉後仍看得到專案名稱 ---- */
