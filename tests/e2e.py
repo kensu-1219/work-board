@@ -188,6 +188,13 @@ async def main():
         check(xs[0][1] == xs[1][1] == xs[2][1] and xs[0][0] < xs[1][0] < xs[2][0] and xs[0][2] == xs[1][2] == xs[2][2], "桌機三個區塊並排：左 Today、中 Needs attention、右 Weekly")
         check(await pg.locator('.pl-today #tdIn, .pl-today [data-qtsetup]').count() == 1, "Today 有自己的輸入欄（或建立清單的按鈕）")
 
+        print("2g. 手機寬度展開專案時，專案名稱列固定在頂端")
+        await pg.set_viewport_size({"width": 393, "height": 852}); await pg.wait_for_timeout(300)
+        if await pg.locator('.card.open > .ch').count() == 0:
+            await pg.click('[data-open="P002"]'); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("()=>getComputedStyle(document.querySelector('.card.open>.ch')).position") == "sticky", "手機寬度下展開專案的名稱列是 sticky")
+        await pg.set_viewport_size({"width": 1366, "height": 900}); await pg.wait_for_timeout(300)
+
         print("2d. 格子右上角箭頭是圖示（SVG）")
         tla = await pg.evaluate("()=>[...document.querySelectorAll('.tile .tl-ar')].map(a=>!!a.querySelector('svg')&&a.textContent.trim()==='')")
         check(len(tla) == 4 and all(tla), "四個格子的右上角箭頭都是 SVG 圖示，不是文字符號")
