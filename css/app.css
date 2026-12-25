@@ -254,13 +254,6 @@ span.qt-tag{cursor:default}
 .modeseg[aria-disabled="true"]{opacity:.45}
 
 /* 外觀主題（選擇後覆蓋系統深淺色） */
-:root[data-skin="paper"]{--bg:#EFEAE1;--surface:#FFFDF8;--sunken:#F6F1E8;--line:#E4DCCD;--line-2:#D3C8B4;--fg:#2A251E;--fg-2:#4A4237;--muted:#7D7366;--faint:#ABA192;--accent:#B4532A;--accent-bg:#F7E6DC;--run:#2F6E8F;--run-bg:#E1EEF4;--stuck:#C23B30;--stuck-bg:#F8E3DF;--wait:#C76A12;--wait-bg:#F8EAD9;--done:#A39A8C;--todo:#7B7265;--pause:#8A6BA8;--ok:#3E8A55;--shadow:0 1px 2px rgba(60,40,10,.06),0 3px 10px rgba(60,40,10,.06);color-scheme:light}
-:root[data-skin="forest"]{--bg:#E3EAE5;--surface:#FFFFFF;--sunken:#F1F5F2;--line:#DCE4DF;--line-2:#C5D1C9;--fg:#15201A;--fg-2:#34433A;--muted:#66756C;--faint:#9AA8A0;--accent:#1F7A54;--accent-bg:#E2F2EA;--run:#1F7A54;--run-bg:#E2F2EA;--stuck:#C73A3A;--stuck-bg:#F9E4E4;--wait:#C9700F;--wait-bg:#FBEEDD;--done:#98A39C;--todo:#66756C;--pause:#7E6BB5;--ok:#2E9E66;--shadow:0 1px 2px rgba(10,40,20,.06),0 3px 10px rgba(10,40,20,.06);color-scheme:light}
-:root[data-skin="mono"]{--bg:#FFFFFF;--surface:#FFFFFF;--sunken:#F4F4F4;--line:#D4D4D4;--line-2:#1A1A1A;--fg:#000000;--fg-2:#222222;--muted:#555555;--faint:#8A8A8A;--accent:#000000;--accent-bg:#EDEDED;--run:#1F4FD6;--run-bg:#E8EEFC;--stuck:#D11F1F;--stuck-bg:#FBE5E5;--wait:#D96A00;--wait-bg:#FCEEDF;--done:#8A8A8A;--todo:#444444;--pause:#6B4FBF;--ok:#0E8A4F;--shadow:none;color-scheme:light}
-:root[data-skin="mono"] .card,:root[data-skin="mono"] .stat,:root[data-skin="mono"] .tw,:root[data-skin="mono"] .gw,:root[data-skin="mono"] .kc{border-color:#1A1A1A}
-:root[data-skin="navy"]{--bg:#0B1220;--surface:#131C2F;--sunken:#1A253C;--line:#243250;--line-2:#31436A;--fg:#E7ECF5;--fg-2:#C3CCDD;--muted:#8E9AB2;--faint:#5B6884;--accent:#6EA8FF;--accent-bg:#1A2C4E;--run:#6EA8FF;--run-bg:#1A2C4E;--stuck:#FF7A7A;--stuck-bg:#3A1C24;--wait:#FFB060;--wait-bg:#3A2A1A;--done:#6B778F;--todo:#9AA6BD;--pause:#B9A2FF;--ok:#4FD1A0;--shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);color-scheme:dark}
-:root[data-skin="graphite"]{--bg:#0A0B0E;--surface:#1A1B20;--sunken:#22242A;--line:#2B2D35;--line-2:#3A3D46;--fg:#EDEDF0;--fg-2:#C9C9D1;--muted:#9A9AA6;--faint:#62626C;--accent:#7D93F0;--accent-bg:#1E2338;--run:#7D93F0;--run-bg:#1E2338;--stuck:#F07272;--stuck-bg:#33191B;--wait:#F2A05A;--wait-bg:#33241A;--done:#6E6E78;--todo:#9CA3AF;--pause:#B39BF0;--ok:#45C996;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
-:root[data-skin="light"]{--bg:#E9ECF1;--surface:#FFFFFF;--sunken:#F3F5F8;--line:#E1E4EA;--line-2:#CDD2DA;--fg:#17171C;--fg-2:#3F3F48;--muted:#71717C;--faint:#A1A1AB;--accent:#3E5BD9;--accent-bg:#EEF1FC;--run:#3E5BD9;--stuck:#D6383A;--wait:#D97012;--done:#9A9AA4;--todo:#6B7280;--pause:#8B6FCF;--ok:#16A06A;--stuck-bg:#FDEEEE;--wait-bg:#FDF2E7;--run-bg:#EEF1FC;--shadow:0 1px 2px rgba(20,24,40,.06),0 3px 10px rgba(20,24,40,.06);color-scheme:light}
 /* 密度：緊湊 */
 :root[data-density="compact"] body{font-size:13px}
 :root[data-density="compact"] .ch{padding:9px 14px;gap:12px}
@@ -1071,3 +1064,57 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .td-add .qt-go svg{width:16px;height:16px}
 /* ---- v80：桌機三個區塊並排（Today｜Needs attention｜Weekly），≤1000px 直排 ---- */
 /* ---- v81：手機展開專案時，專案名稱列也固定在頂端（只留名稱列，下一步／進度列在手機隱藏），從 Needs attention 跳轉後仍看得到專案名稱 ---- */
+
+/* ---- Nocturne：暖黑＋每日輪替配圖（只在工作版；個人版固定 NieR） ---- */
+:root[data-skin="nocturne"][data-skin][data-skin]{--bg:#0F0C0A;--surface:#17120F;--sunken:#1D1713;--line:#2B221C;--line-2:#45362B;--fg:#EFE6DA;--fg-2:#D3C6B5;--muted:#A39C92;--faint:#8A8178;--accent:#E08A4C;--accent-bg:#3A2213;--run:#E08A4C;--run-bg:#3A2213;--ok:#93C49E;--ok-bg:#1A2A20;--wait:#DDB46A;--wait-bg:#30281A;--sand:#C99E58;--stuck:#E98274;--stuck-bg:#36201C;--done:#5D5B58;--todo:#8F8B84;--pause:#B7A8D8;--hdr:#45362B;--hk:30%;--shadow:none;color-scheme:dark;
+  --ff:"Noto Sans TC","PingFang TC","Microsoft JhengHei UI",system-ui,sans-serif;--ffh:"Fraunces","Noto Serif TC","PMingLiU",serif;--ffm:"IBM Plex Mono","Noto Sans TC",monospace}
+:root[data-skin="nocturne"] body{font-family:var(--ff);background:var(--bg)}
+:root[data-skin="nocturne"] :is(.btn,.ib,.ib2,.seg,select.f,input.f,textarea.f,.addt-btn,.tag,.st,.n,button.d,.kd,.bd,.tst,.card,.panel,.pl-sug,.pl-wk,.pl-today,.qt,.qa,.tile,.ti,.goalline,.trk,.trk span,.tl-ar,.qt-go){border-radius:2px!important}
+:root[data-skin="nocturne"] :is(.side,.bar){background:var(--bg)} :root[data-skin="nocturne"] .side{border-right:1px solid var(--line)} :root[data-skin="nocturne"] .bar{border-bottom:1px solid var(--line)}
+:root[data-skin="nocturne"] .side .views button[aria-pressed="true"]{background:var(--accent-bg)!important;color:var(--fg)!important;box-shadow:inset 2px 0 0 var(--accent)}
+:root[data-skin="nocturne"] .side .views button[aria-pressed="true"] *{color:var(--fg)!important}
+:root[data-skin="nocturne"] :is(.hello,h1#vtitle, .pl-sug h3,.pl-wk h3,.pl-today h3,.panel .hd b,.ch .ct .nm,.tl-v,.cal .hd b){font-family:var(--ffh);font-weight:400;letter-spacing:0}
+:root[data-skin="nocturne"] .hello{font-size:36px;line-height:1.08;max-width:none;color:var(--fg);text-shadow:0 2px 18px var(--bg)}
+:root[data-skin="nocturne"] .hello-s{font-family:var(--ffm);font-size:12px;letter-spacing:.06em;color:var(--fg-2)}
+:root[data-skin="nocturne"] .qa{background:var(--surface);border:1px solid var(--line-2);box-shadow:none}
+:root[data-skin="nocturne"] .qa .qt-go{background:var(--accent);color:var(--bg)}
+:root[data-skin="nocturne"] .tile{background:var(--surface)!important;border:1px solid var(--line);box-shadow:none;color:var(--fg)}
+:root[data-skin="nocturne"] .tile .tl-k{font-family:var(--ffm);font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)!important}
+:root[data-skin="nocturne"] .tile .tl-v{font-size:48px;line-height:1;color:var(--fg)} :root[data-skin="nocturne"] .tile .tl-s{color:var(--muted)!important}
+:root[data-skin="nocturne"] .tile .tl-ar{background:transparent;border:1px solid var(--line-2);color:var(--fg-2)}
+:root[data-skin="nocturne"] :is(.card,.panel,.pl-sug,.pl-wk,.pl-today,.qt){background:var(--surface);border:1px solid var(--line);box-shadow:none}
+:root[data-skin="nocturne"] :is(.pl-sug,.pl-wk,.pl-today) h3{font-size:22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+:root[data-skin="nocturne"] .pl-sug li.sg{border-bottom:1px solid var(--line)}
+:root[data-skin="nocturne"] :is(.kd,.bd,.tst){font-family:var(--ffm);font-size:11.5px}
+:root[data-skin="nocturne"] .btn{background:transparent;border:1px solid var(--line-2)} :root[data-skin="nocturne"] .btn.dark{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+:root[data-skin="nocturne"] .cal button.d.td{background:var(--accent);color:var(--bg)}
+:root[data-skin="nocturne"] .ch .ct{background:var(--sunken)!important;border-bottom:1px solid var(--line-2);box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc,var(--accent)) 60%,var(--accent))}
+:root[data-skin="nocturne"] .ch .ct .nm{font-size:21px;color:var(--fg)}
+:root[data-skin="nocturne"] .ti{background:var(--sunken);border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--c)}
+:root[data-skin="nocturne"] .goalline{background:transparent;border-left:3px solid var(--accent);font-family:var(--ffh)}
+:root[data-skin="nocturne"] .trk{height:4px;background:var(--line)}:root[data-skin="nocturne"] .trk span{background:var(--accent)}
+:root[data-skin="nocturne"] .pl-wk{position:relative}
+:root[data-skin="nocturne"] .pl-today h3{font-family:var(--ffh);font-weight:400;font-size:22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+/* 配圖：檔名與尺寸由 app.js 的 ART 依日期寫進 --ah／--at／--ap（四天一輪） */
+:root[data-skin="nocturne"] .plan-hd{position:relative;min-height:150px;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:flex-start;padding:0 316px 0 0;margin:0 0 14px;border:0;background:none}
+:root[data-skin="nocturne"] .plan-hd>div{flex:0 0 auto;max-width:100%}
+:root[data-skin="nocturne"] .plan-hd::after{content:"";position:absolute;right:0;top:0;width:var(--ah-w,300px);height:150px;background:var(--ah,none) center/100% 100% no-repeat;image-rendering:var(--ah-r,auto);border:1px solid var(--line-2);box-sizing:border-box}
+:root[data-skin="nocturne"] .pl-today::after{content:"";display:block;width:100%;max-width:232px;height:174px;margin:16px 0 0;background:var(--at,none) left center/232px 174px no-repeat;image-rendering:var(--at-r,auto);border:1px solid var(--line-2);box-sizing:border-box}
+/* 視窗太矮時側欄只剩一條縫，就不放圖 */
+@media (min-width:761px) and (min-height:801px){
+:root[data-skin="nocturne"] .side>*{flex-shrink:0}
+:root[data-skin="nocturne"] .side::before{content:"";order:1;flex:0 1 var(--ap-h,400px);min-height:0;margin-top:auto;align-self:center;width:188px;max-width:100%;background:var(--ap,none) center/188px var(--ap-h,400px) no-repeat;image-rendering:var(--ap-r,auto);border:1px solid var(--line-2);box-sizing:border-box}
+:root[data-skin="nocturne"] .side .sideset{order:2;margin-top:0}
+}
+@media (max-width:760px){
+:root[data-skin="nocturne"] .plan-hd{padding:0;min-height:0}
+:root[data-skin="nocturne"] .plan-hd::after{position:static;width:100%;max-width:var(--ah-w,300px);margin-top:12px}
+}
+:root[data-skin="nocturne"][data-skin][data-skin]{--h1:#E08A4C;--h2:#E8B65A;--h3:#6CC08A;--h4:#E58A63;--h5:#7FA3D6;--h6:#C08FC4;--h7:#B5C46A;--h8:#E07D95;--done:#8A8178}
+:root[data-skin="nocturne"] :is(.logo,.spaceseg,.spaceseg button,.side .views button,.stat,.col,.kc,.tw,.gw,.gbar,.modeseg,.modeseg button,.seg button,.wk-card,.txt,.ro,.setpop,.addt-plus){border-radius:2px!important}
+:root[data-skin="nocturne"] :is(.sbadge,.addt-plus,.gbar){color:var(--bg)}
+:root[data-skin="nocturne"] :is(.plan h3 .n.warn,.wkf.todo.hot){color:#F0A56C}
+:root[data-skin="nocturne"] .plan h3 .n{white-space:nowrap} :root[data-skin="nocturne"] .plan .pl-wk h3{font-size:20px}
+/* 強調色是亮底，上面的字用深色 */
+:root[data-skin="nocturne"] .qt-go, :root[data-skin="nocturne"] .qt-x.on, :root[data-skin="nocturne"] .sbadge, :root[data-skin="nocturne"] .tlf .seg2 button[aria-pressed="true"], :root[data-skin="nocturne"] .tl .del.on, :root[data-skin="nocturne"] .tdel.on, :root[data-skin="nocturne"] .dp .d.sel, :root[data-skin="nocturne"] .gbar, :root[data-skin="nocturne"] .toast.err, :root[data-skin="nocturne"] .rp-seg button[aria-pressed="true"], :root[data-skin="nocturne"] .rp-quick button[aria-pressed="true"], :root[data-skin="nocturne"] .cp-del.on, :root[data-skin="nocturne"] .addt-plus, :root[data-skin="nocturne"] .qa .qt-go, :root[data-skin="nocturne"] .w-kinds button[aria-checked="true"], :root[data-skin="nocturne"] .ti .h .tib.tdel.on{color:var(--bg)!important}
+.artcr{font-size:11px;line-height:1.5;color:var(--muted);margin:0}.artcr:empty{display:none}

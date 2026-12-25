@@ -108,26 +108,58 @@ function spaceUI() {
   const nm = (MYNAME ? MYNAME + " " : "") + "工作看板"; $("#bname").textContent = nm; document.title = nm; $("#blogo").textContent = (MYNAME || "W").trim().charAt(0).toUpperCase(); const sn = $("#sheetnm"); if (sn) sn.textContent = PERSONAL ? "個人追蹤" : "工作項目追蹤";
   document.querySelectorAll("button[data-space]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.space === SPACE)));
   const o = document.querySelector('#hdr option[value="single"]'); if (o) o.textContent = PERSONAL ? "Brick" : "Teal";
+  if (window.syncSkin) window.syncSkin();
 }
 spaceUI();
+/* Nocturne 配圖：四天一輪，每天三張。h＝首頁右上（寬）、t＝Today 下方（寬）、p＝側欄（高）。圖檔在 art/ */
+const ART = [
+  { h: ["pandem.png", 300, "John Martin《萬魔殿》"], t: ["vesuv.png", 232, "Joseph Wright《維蘇威火山爆發》"], p: ["goblet.jpg", 222, "Thomas Cole《泰坦的酒杯》"] },
+  { h: ["sombrero.jpg", 300, "草帽星系（NASA/ESA 哈伯）"], t: ["helix.jpg", 232, "螺旋星雲（NASA/ESA 哈伯）"], p: ["pillars.jpg", 400, "創生之柱（NASA/ESA 哈伯）"] },
+  { h: ["nightmare.png", 200, "Füssli《夢魘》"], t: ["wrath.png", 232, "John Martin《神怒之日》"], p: ["titania.png", 400, "Füssli《泰坦妮亞》"] },
+  { h: ["butterfly.jpg", 300, "蝴蝶星雲（NASA/ESA 哈伯）"], t: ["jupiter.jpg", 232, "木星（NASA/JPL 朱諾號）"], p: ["lagoon.jpg", 400, "礁湖星雲（NASA, ESA, STScI；CC BY 4.0，經裁切調色）"] }
+];
+const artDay = () => Math.floor((Date.now() + 288e5) / 864e5) % ART.length; // 台北日期
+let artOn = -1, artFonts = false;
+function artApply(on) {
+  const st = document.documentElement.style, i = on ? artDay() : -1; if (i === artOn) return; artOn = i;
+  const cr = $("#artcr"); if (i < 0) { ["h", "t", "p"].forEach(k => { st.removeProperty("--a" + k); st.removeProperty("--a" + k + "-r"); }); if (cr) cr.textContent = ""; return; }
+  // 寫在 <html> 的 style，網址以頁面為準（artifact 的樣式在頁面內、公開版在 css/ 底下，路徑不同）
+  Object.entries(ART[i]).forEach(([k, [f, n]]) => { st.setProperty("--a" + k, `url("${new URL("art/" + f, document.baseURI).href}")`); st.setProperty("--a" + k + "-r", f.endsWith(".png") ? "pixelated" : "auto"); if (k !== "t") st.setProperty(k === "h" ? "--ah-w" : "--ap-h", n + "px"); });
+  if (cr) cr.textContent = "今日配圖：" + Object.values(ART[i]).map(x => x[2]).join("、");
+  if (!artFonts && window.FontFace) { artFonts = true; [["Fraunces", "fraunces"], ["IBM Plex Mono", "ibm-plex-mono"]].forEach(([n, f]) => fetch("art/" + f + ".woff2").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new FontFace(n, b).load()).then(x => document.fonts.add(x)).catch(() => {})); }
+}
+const lsVal = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const lsPut = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 (() => { let sk = "", dn = "", md2 = ""; try { sk = localStorage.getItem("kb.skin") || ""; dn = localStorage.getItem("kb.dens") || ""; md2 = localStorage.getItem("kb.mode") || ""; } catch (e) {}
-  let ap = () => { const r = document.documentElement; sk ? r.dataset.skin = sk : delete r.dataset.skin; dn ? r.dataset.density = dn : delete r.dataset.density; md2 ? r.dataset.mode = md2 : delete r.dataset.mode; $("#skin").value = sk; $("#dens").value = dn;
-    const seg = $("#modeseg"); seg.setAttribute("aria-disabled", String(!!sk)); seg.title = sk ? "選擇其他配色時，深淺由該配色決定；切回 Redwood 才能切換" : ""; seg.querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.mode === md2)); b.disabled = !!sk; }); };
-  const isDark = () => sk ? ["navy", "graphite"].includes(sk) : (md2 ? md2 === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+  // 已移除的舊配色：深色的換成 Redwood Dark，淺色的換成 Redwood Light
+  if (sk && sk !== "nocturne") { md2 = ["navy", "graphite"].includes(sk) ? "dark" : "light"; sk = ""; lsPut("kb.skin", ""); lsPut("kb.mode", md2); }
+  const cur = () => PERSONAL ? "" : sk; // 個人版固定 NieR，不套配色
+  let ap = () => { const r = document.documentElement, k = cur(); k ? r.dataset.skin = k : delete r.dataset.skin; dn ? r.dataset.density = dn : delete r.dataset.density; md2 ? r.dataset.mode = md2 : delete r.dataset.mode; $("#skin").value = k; $("#skin").disabled = PERSONAL; $("#dens").value = dn; artApply(!!k); const ho = $('#hdr option[value="single"]'); if (ho) ho.textContent = k ? "Default" : PERSONAL ? "Brick" : "Teal";
+    const seg = $("#modeseg"); seg.setAttribute("aria-disabled", String(!!k)); seg.title = k ? "Nocturne 只有深色；切回 Redwood 才能選深淺" : ""; seg.querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", String(k ? b.dataset.mode === "dark" : b.dataset.mode === md2)); b.disabled = !!k; }); };
+  const isDark = () => cur() ? true : (md2 ? md2 === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
   const SUN = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const MOON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const upIcon = () => { const d = isDark(), b = $("#mMode"); b.innerHTML = d ? ICN().sun : ICN().moon; b.setAttribute("aria-label", d ? "Switch to light" : "Switch to dark"); b.title = b.getAttribute("aria-label"); };
   window.syncModeIcon = upIcon;
   const ap0 = ap; ap = () => { ap0(); upIcon(); };
-  $("#mMode").addEventListener("click", () => { const d = !isDark(); sk = ""; md2 = d ? "dark" : "light"; try { localStorage.setItem("kb.skin", ""); localStorage.setItem("kb.mode", md2); } catch (er) {} ap(); });
+  // 從 Nocturne 切到淺色時記住（含原本的深淺設定，Personal 也用它），下次在 Work 切回深色就回到 Nocturne
+  let back = lsVal("kb.skinDark"), backMode = lsVal("kb.modeDark");
+  const keep = (b, m) => { back = b; backMode = m; lsPut("kb.skinDark", b); lsPut("kb.modeDark", m); };
+  $("#mMode").addEventListener("click", () => { const d = !isDark();
+    if (cur()) { keep(sk, md2); sk = ""; md2 = "light"; }
+    else if (!PERSONAL && d && back === "nocturne") { sk = back; md2 = backMode; keep("", ""); }
+    else md2 = d ? "dark" : "light";
+    lsPut("kb.skin", sk); lsPut("kb.mode", md2); ap(); });
   try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", upIcon); } catch (er) {}
   upIcon();
   $("#mSearch").addEventListener("click", () => { const b = $(".bar"), on = b.classList.toggle("searching"); $("#mSearch").setAttribute("aria-pressed", String(on)); if (on) $("#q").focus(); else if (S.q) { S.q = ""; $("#q").value = ""; render(true); } });
   $("#mRefresh").addEventListener("click", () => $("#refresh").click());
   $("#mMore").addEventListener("click", () => { const sd = $(".side"); sd.classList.toggle("more"); $("#mMore").setAttribute("aria-pressed", String(sd.classList.contains("more"))); });
-  $("#modeseg").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b || sk) return; md2 = b.dataset.mode; try { localStorage.setItem("kb.mode", md2); } catch (er) {} ap(); });
+  $("#modeseg").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b || cur()) return; md2 = b.dataset.mode; try { localStorage.setItem("kb.mode", md2); } catch (er) {} ap(); });
   ap();
-  $("#skin").addEventListener("change", e => { sk = e.target.value; try { localStorage.setItem("kb.skin", sk); } catch (er) {} ap(); });
+  $("#skin").addEventListener("change", e => { sk = e.target.value; lsPut("kb.skin", sk); keep("", ""); ap(); });
+  window.syncSkin = () => ap();
+  setInterval(() => artApply(!!cur()), 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) artApply(!!cur()); }); // 過了午夜換圖
   $("#dens").addEventListener("change", e => { dn = e.target.value; try { localStorage.setItem("kb.dens", dn); } catch (er) {} ap(); });
 })();
 try { S.hdr = localStorage.getItem("kb.hdr2") || "single"; } catch (e) { S.hdr = "single"; }
