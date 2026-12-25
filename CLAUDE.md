@@ -17,6 +17,7 @@
 - `js/app.js`、`css/app.css`：畫面（和 claude.ai 版共用邏輯）。
 - `js/google.js`：Google 登入＋Sheets／Calendar REST，模擬 claude.ai 的連接器介面。
 - `js/demo.js`：示範模式（設定畫面的 Try demo、或網址加 `?demo`）。記憶體假資料，不登入、不碰 Google。
+- `art/`：Nocturne 主題的配圖與字型，由擁有者的私人來源產生，不要在這裡改。
 - `js/version.js`：版本號。
 
 ## 自動修改流程
