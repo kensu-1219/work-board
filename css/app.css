@@ -1095,11 +1095,16 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 :root[data-skin="nocturne"] .trk{height:4px;background:var(--line)}:root[data-skin="nocturne"] .trk span{background:var(--accent)}
 :root[data-skin="nocturne"] .pl-wk{position:relative}
 :root[data-skin="nocturne"] .pl-today h3{font-family:var(--ffh);font-weight:400;font-size:22px;border-bottom:1px solid var(--line);padding-bottom:10px}
-/* 配圖：檔名與尺寸由 app.js 的 ART 依日期寫進 --ah／--at／--ap（四天一輪） */
-:root[data-skin="nocturne"] .plan-hd{position:relative;min-height:150px;display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:flex-start;padding:0 316px 0 0;margin:0 0 14px;border:0;background:none}
+/* 配圖：檔名由 app.js 的 ART 依日期寫進 --ah／--at／--ap（四天一輪）。
+   橫幅與 Today 的圖隨寬度縮放；--ah-p／--at-p＝取景位置，--ah-l／--at-l＝油畫才疊的 3px 細線 */
+:root[data-skin="nocturne"]{--ln:repeating-linear-gradient(180deg,#fff 0 1.5px,#6b6660 2px 2.5px,#fff 3px)}
+:root[data-skin="nocturne"] .plan-hd{position:relative;isolation:isolate;overflow:hidden;height:clamp(230px,16.5vw,320px);display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:flex-end;align-items:flex-start;padding:20px 24px;margin:0 0 14px;border:1px solid var(--line-2);border-radius:2px;box-sizing:border-box;background:var(--surface)}
 :root[data-skin="nocturne"] .plan-hd>div{flex:0 0 auto;max-width:100%}
-:root[data-skin="nocturne"] .plan-hd::after{content:"";position:absolute;right:0;top:0;width:var(--ah-w,300px);height:150px;background:var(--ah,none) center/100% 100% no-repeat;image-rendering:var(--ah-r,auto);border:1px solid var(--line-2);box-sizing:border-box}
-:root[data-skin="nocturne"] .pl-today::after{content:"";display:block;width:100%;max-width:232px;height:174px;margin:16px 0 0;background:var(--at,none) left center/232px 174px no-repeat;image-rendering:var(--at-r,auto);border:1px solid var(--line-2);box-sizing:border-box}
+:root[data-skin="nocturne"] .plan-hd::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--ah-l,none),var(--ah,none);background-size:auto,cover;background-position:0 0,var(--ah-p,center);background-repeat:repeat,no-repeat;background-blend-mode:multiply,normal}
+:root[data-skin="nocturne"] .plan-hd::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,12,10,.86) 0,rgba(15,12,10,.6) 26%,rgba(15,12,10,0) 58%),linear-gradient(0deg,rgba(15,12,10,.55) 0,rgba(15,12,10,0) 45%)}
+:root[data-skin="nocturne"] .pl-today{overflow:hidden}
+:root[data-skin="nocturne"] .pl-today::after{content:"";display:block;margin:16px -16px -14px;aspect-ratio:4/3;max-height:340px;border-top:1px solid var(--line-2);background-image:var(--at-l,none),var(--at,none);background-size:auto,cover;background-position:0 0,var(--at-p,center);background-repeat:repeat,no-repeat;background-blend-mode:multiply,normal}
+@media (max-height:800px){:root[data-skin="nocturne"] .plan-hd{height:190px}}
 /* 視窗太矮時側欄只剩一條縫，就不放圖 */
 @media (min-width:761px) and (min-height:801px){
 :root[data-skin="nocturne"] .side>*{flex-shrink:0}
@@ -1107,8 +1112,8 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 :root[data-skin="nocturne"] .side .sideset{order:2;margin-top:0}
 }
 @media (max-width:760px){
-:root[data-skin="nocturne"] .plan-hd{padding:0;min-height:0}
-:root[data-skin="nocturne"] .plan-hd::after{position:static;width:100%;max-width:var(--ah-w,300px);margin-top:12px}
+:root[data-skin="nocturne"] .plan-hd{height:180px;padding:14px 16px}
+:root[data-skin="nocturne"] .plan-hd::after{background:linear-gradient(0deg,rgba(15,12,10,.9) 0,rgba(15,12,10,.62) 48%,rgba(15,12,10,0) 100%)}
 }
 :root[data-skin="nocturne"][data-skin][data-skin]{--h1:#E08A4C;--h2:#E8B65A;--h3:#6CC08A;--h4:#E58A63;--h5:#7FA3D6;--h6:#C08FC4;--h7:#B5C46A;--h8:#E07D95;--done:#8A8178}
 :root[data-skin="nocturne"] :is(.logo,.spaceseg,.spaceseg button,.side .views button,.stat,.col,.kc,.tw,.gw,.gbar,.modeseg,.modeseg button,.seg button,.wk-card,.txt,.ro,.setpop,.addt-plus){border-radius:2px!important}

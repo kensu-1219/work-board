@@ -111,20 +111,23 @@ function spaceUI() {
   if (window.syncSkin) window.syncSkin();
 }
 spaceUI();
-/* Nocturne 配圖：四天一輪，每天三張。h＝首頁右上（寬）、t＝Today 下方（寬）、p＝側欄（高）。圖檔在 art/ */
+/* Nocturne 配圖：四天一輪，每天三張。h＝首頁橫幅、t＝Today 下方、p＝側欄（高）。圖檔在 art/
+   h、t：[檔名, 取景位置, 出處, 油畫線網]；p：[檔名, 高度, 出處] */
 const ART = [
-  { h: ["pandem.png", 300, "John Martin《萬魔殿》"], t: ["vesuv.png", 232, "Joseph Wright《維蘇威火山爆發》"], p: ["goblet.jpg", 222, "Thomas Cole《泰坦的酒杯》"] },
-  { h: ["sombrero.jpg", 300, "草帽星系（NASA/ESA 哈伯）"], t: ["helix.jpg", 232, "螺旋星雲（NASA/ESA 哈伯）"], p: ["pillars.jpg", 400, "創生之柱（NASA/ESA 哈伯）"] },
-  { h: ["nightmare.png", 200, "Füssli《夢魘》"], t: ["wrath.png", 232, "John Martin《神怒之日》"], p: ["titania.png", 400, "Füssli《泰坦妮亞》"] },
-  { h: ["butterfly.jpg", 300, "蝴蝶星雲（NASA/ESA 哈伯）"], t: ["jupiter.jpg", 232, "木星（NASA/JPL 朱諾號）"], p: ["lagoon.jpg", 400, "礁湖星雲（NASA, ESA, STScI；CC BY 4.0，經裁切調色）"] }
+  { h: ["pandem.jpg", "50% 45%", "John Martin《萬魔殿》", 1], t: ["vesuv.jpg", "center", "Joseph Wright《維蘇威火山爆發》", 1], p: ["goblet.jpg", 222, "Thomas Cole《泰坦的酒杯》"] },
+  { h: ["sombrero.jpg", "center", "草帽星系（NASA/ESA 哈伯）"], t: ["helix.jpg", "center", "螺旋星雲（NASA/ESA 哈伯）"], p: ["pillars.jpg", 400, "創生之柱（NASA/ESA 哈伯）"] },
+  { h: ["wrath.jpg", "50% 60%", "John Martin《神怒之日》", 1], t: ["nightmare.jpg", "center", "Füssli《夢魘》", 1], p: ["titania.png", 400, "Füssli《泰坦妮亞》"] },
+  { h: ["butterfly.jpg", "center", "蝴蝶星雲（NASA/ESA 哈伯）"], t: ["jupiter.jpg", "center", "木星（NASA/JPL 朱諾號）"], p: ["lagoon.jpg", 400, "礁湖星雲（NASA, ESA, STScI；CC BY 4.0，經裁切調色）"] }
 ];
 const artDay = () => Math.floor((Date.now() + 288e5) / 864e5) % ART.length; // 台北日期
 let artOn = -1, artFonts = false;
 function artApply(on) {
   const st = document.documentElement.style, i = on ? artDay() : -1; if (i === artOn) return; artOn = i;
-  const cr = $("#artcr"); if (i < 0) { ["h", "t", "p"].forEach(k => { st.removeProperty("--a" + k); st.removeProperty("--a" + k + "-r"); }); if (cr) cr.textContent = ""; return; }
+  const cr = $("#artcr"); if (i < 0) { ["h", "t", "p"].forEach(k => ["", "-r", "-p", "-l"].forEach(x => st.removeProperty("--a" + k + x))); if (cr) cr.textContent = ""; return; }
   // 寫在 <html> 的 style，網址以頁面為準（artifact 的樣式在頁面內、公開版在 css/ 底下，路徑不同）
-  Object.entries(ART[i]).forEach(([k, [f, n]]) => { st.setProperty("--a" + k, `url("${new URL("art/" + f, document.baseURI).href}")`); st.setProperty("--a" + k + "-r", f.endsWith(".png") ? "pixelated" : "auto"); if (k !== "t") st.setProperty(k === "h" ? "--ah-w" : "--ap-h", n + "px"); });
+  Object.entries(ART[i]).forEach(([k, [f, n, , line]]) => { st.setProperty("--a" + k, `url("${new URL("art/" + f, document.baseURI).href}")`);
+    if (k === "p") { st.setProperty("--ap-r", f.endsWith(".png") ? "pixelated" : "auto"); st.setProperty("--ap-h", n + "px"); }
+    else { st.setProperty("--a" + k + "-p", n); st.setProperty("--a" + k + "-l", line ? "var(--ln)" : "none"); } });
   if (cr) cr.textContent = "今日配圖：" + Object.values(ART[i]).map(x => x[2]).join("、");
   if (!artFonts && window.FontFace) { artFonts = true; [["Fraunces", "fraunces"], ["IBM Plex Mono", "ibm-plex-mono"]].forEach(([n, f]) => fetch("art/" + f + ".woff2").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new FontFace(n, b).load()).then(x => document.fonts.add(x)).catch(() => {})); }
 }

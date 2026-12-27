@@ -403,6 +403,8 @@ async def main():
         check(n == 3, f"三張配圖都載入（{n}）")
         files = await pg.evaluate("Promise.all(ART.flatMap(d=>Object.values(d).map(x=>fetch('art/'+x[0]).then(r=>r.ok))))")
         check(len(files) == 12 and all(files), "12 張配圖檔都在")
+        k = await pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),t=document.querySelector('.pl-today');return [q('.plan-hd').width-q('.plan-cols').width,parseFloat(getComputedStyle(t,'::after').width)-t.clientWidth]}")
+        check(all(abs(x) <= 1 for x in k), "首頁橫幅與內容同寬、Today 配圖貼滿卡片")
         await pg.screenshot(path=os.path.join(OUT, "12_nocturne.png"))
         await pg.set_viewport_size({"width": 393, "height": 852}); await pg.wait_for_timeout(400)
         check(await pg.evaluate("document.documentElement.scrollWidth") <= 393, "手機沒有橫向捲動")
