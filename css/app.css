@@ -1052,7 +1052,8 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .tib:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* 手機：觸控目標放大到 34px */
 @media (max-width:560px){.ti .h .tib{width:34px;height:34px}.ti .h .tib.tdel.on{width:auto}.tib svg{width:19px;height:19px}}
-.ti{overflow:visible}.ti .h{border-radius:9px 9px 0 0}
+/* v86 · 任務框的左側色條跟著框的圓角（Nocturne 2px、Redwood 14px、Personal 0），不再露出框外 */
+.ti{overflow:visible}.ti .h{border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}.ti.tc>.trow{border-radius:inherit}
 .ti .tfoot{border-radius:0 0 9px 9px}
 
 /* ---- v79：Today 自己的輸入欄；三個區塊各一列直排 ---- */
