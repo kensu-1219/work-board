@@ -1052,8 +1052,11 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .tib:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* 手機：觸控目標放大到 34px */
 @media (max-width:560px){.ti .h .tib{width:34px;height:34px}.ti .h .tib.tdel.on{width:auto}.tib svg{width:19px;height:19px}}
-/* v86 · 任務框的左側色條跟著框的圓角（Nocturne 2px、Redwood 14px、Personal 0），不再露出框外 */
-.ti{overflow:visible}.ti .h{border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}.ti.tc>.trow{border-radius:inherit}
+/* v86／v87 · 任務框的左側色條跟著框的圓角：色條在框線裡面，圓角要用「外圓角 − 框線 1px」才不會上下兩端露出框外（Nocturne 1px、Redwood 13px、Personal 0） */
+.ti{overflow:visible;--ir:max(calc(var(--r-md) - 1px),0px)}.ti .h{border-radius:var(--ir) var(--ir) 0 0}.ti.tc>.trow{border-radius:var(--ir)}
+:root[data-skin="nocturne"] .ti{--ir:1px}
+/* Nocturne 的框本身已有 3px 色條，標題列與收合列也用 3px，不要疊出 4px／3px 的階梯 */
+:root[data-skin="nocturne"] .ti .h,:root[data-skin="nocturne"] .ti.tc>.trow{box-shadow:inset 3px 0 0 var(--c,var(--todo))}
 .ti .tfoot{border-radius:0 0 9px 9px}
 
 /* ---- v79：Today 自己的輸入欄；三個區塊各一列直排 ---- */
