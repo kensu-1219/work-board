@@ -1052,12 +1052,11 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 .tib:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* 手機：觸控目標放大到 34px */
 @media (max-width:560px){.ti .h .tib{width:34px;height:34px}.ti .h .tib.tdel.on{width:auto}.tib svg{width:19px;height:19px}}
-/* v86／v87 · 任務框的左側色條跟著框的圓角：色條在框線裡面，圓角要用「外圓角 − 框線 1px」才不會上下兩端露出框外（Nocturne 1px、Redwood 13px、Personal 0） */
+/* v86／v87 · 任務框的左側色條跟著框的圓角：色條在框線裡面，圓角要用「外圓角 − 框線 1px」才不會上下兩端露出框外（Redwood 13px、Personal 0；Nocturne 見 v88） */
 .ti{overflow:visible;--ir:max(calc(var(--r-md) - 1px),0px)}.ti .h{border-radius:var(--ir) var(--ir) 0 0}.ti.tc>.trow{border-radius:var(--ir)}
-:root[data-skin="nocturne"] .ti{--ir:1px}
 /* Nocturne 的框本身已有 3px 色條，標題列與收合列也用 3px，不要疊出 4px／3px 的階梯 */
 :root[data-skin="nocturne"] .ti .h,:root[data-skin="nocturne"] .ti.tc>.trow{box-shadow:inset 3px 0 0 var(--c,var(--todo))}
-.ti .tfoot{border-radius:0 0 9px 9px}
+.ti .tfoot{border-radius:0 0 var(--ir) var(--ir)}
 
 /* ---- v79：Today 自己的輸入欄；三個區塊各一列直排 ---- */
 .td-add{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line-2);border-radius:12px;padding:3px 4px 3px 12px;margin:0 0 8px;background:var(--bg)}
@@ -1073,7 +1072,9 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 :root[data-skin="nocturne"][data-skin][data-skin]{--bg:#0F0C0A;--surface:#17120F;--sunken:#1D1713;--line:#2B221C;--line-2:#45362B;--fg:#EFE6DA;--fg-2:#D3C6B5;--muted:#A39C92;--faint:#8A8178;--accent:#E08A4C;--accent-bg:#3A2213;--run:#E08A4C;--run-bg:#3A2213;--ok:#93C49E;--ok-bg:#1A2A20;--wait:#DDB46A;--wait-bg:#30281A;--sand:#C99E58;--stuck:#E98274;--stuck-bg:#36201C;--done:#5D5B58;--todo:#8F8B84;--pause:#B7A8D8;--hdr:#45362B;--hk:30%;--shadow:none;color-scheme:dark;
   --ff:"Noto Sans TC","PingFang TC","Microsoft JhengHei UI",system-ui,sans-serif;--ffh:"Fraunces","Noto Serif TC","PMingLiU",serif;--ffm:"IBM Plex Mono","Noto Sans TC",monospace}
 :root[data-skin="nocturne"] body{font-family:var(--ff);background:var(--bg)}
-:root[data-skin="nocturne"] :is(.btn,.ib,.ib2,.seg,select.f,input.f,textarea.f,.addt-btn,.tag,.st,.n,button.d,.kd,.bd,.tst,.card,.panel,.pl-sug,.pl-wk,.pl-today,.qt,.qa,.tile,.ti,.goalline,.trk,.trk span,.tl-ar,.qt-go){border-radius:2px!important}
+:root[data-skin="nocturne"] :is(.btn,.ib,.ib2,.seg,select.f,input.f,textarea.f,.addt-btn,.tag,.st,.n,button.d,.kd,.bd,.tst,.card,.panel,.pl-sug,.pl-wk,.pl-today,.qt,.qa,.tile,.goalline,.trk,.trk span,.tl-ar,.qt-go){border-radius:2px!important}
+/* v88 · Nocturne 的任務框改 6px 圓角（其他元件仍 2px），標題列／收合列／底部按鈕的內圓角 5px，左上與左下都跟著框 */
+:root[data-skin="nocturne"] .ti{border-radius:6px!important;--ir:5px}
 :root[data-skin="nocturne"] :is(.side,.bar){background:var(--bg)} :root[data-skin="nocturne"] .side{border-right:1px solid var(--line)} :root[data-skin="nocturne"] .bar{border-bottom:1px solid var(--line)}
 :root[data-skin="nocturne"] .side .views button[aria-pressed="true"]{background:var(--accent-bg)!important;color:var(--fg)!important;box-shadow:inset 2px 0 0 var(--accent)}
 :root[data-skin="nocturne"] .side .views button[aria-pressed="true"] *{color:var(--fg)!important}
