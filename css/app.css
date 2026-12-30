@@ -1057,6 +1057,9 @@ details.checks summary{cursor:pointer;font-size:13px;font-weight:700;color:var(-
 /* Nocturne 的框本身已有 3px 色條，標題列與收合列也用 3px，不要疊出 4px／3px 的階梯 */
 :root[data-skin="nocturne"] .ti .h,:root[data-skin="nocturne"] .ti.tc>.trow{box-shadow:inset 3px 0 0 var(--c,var(--todo))}
 .ti .tfoot{border-radius:0 0 var(--ir) var(--ir)}
+/* v89 · 展開後底部的 Collapse 列左側也要有狀態色條（跟標題列同寬：預設 4px、Nocturne 3px） */
+.ti .tfoot{box-shadow:inset 4px 0 0 var(--c,var(--todo))}
+:root[data-skin="nocturne"] .ti .tfoot{box-shadow:inset 3px 0 0 var(--c,var(--todo))}
 
 /* ---- v79：Today 自己的輸入欄；三個區塊各一列直排 ---- */
 .td-add{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line-2);border-radius:12px;padding:3px 4px 3px 12px;margin:0 0 8px;background:var(--bg)}
